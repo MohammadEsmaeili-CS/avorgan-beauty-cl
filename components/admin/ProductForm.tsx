@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, Upload, X, ImagePlus } from "lucide-react";
 
 type Category = { id: string; name: string };
 
@@ -26,8 +26,10 @@ type ProductFormProps = {
 
 export function ProductForm({ categories, initial }: ProductFormProps) {
   const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
   const isEdit = !!initial?.id;
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
   const [form, setForm] = useState({
@@ -41,11 +43,14 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
     isActive: initial?.isActive ?? true,
     isFeatured: initial?.isFeatured ?? false,
     categoryId: initial?.categoryId || "",
-    images: (initial?.images || []).join("\n"),
   });
 
+  const [images, setImages] = useState<string[]>(initial?.images || []);
+
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     const { name, value, type } = e.target;
     if (type === "checkbox") {
@@ -56,6 +61,42 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
     } else {
       setForm((p) => ({ ...p, [name]: value }));
     }
+  };
+
+  const handleUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setError("");
+    setUploading(true);
+
+    try {
+      const uploaded: string[] = [];
+      for (const file of Array.from(files)) {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          body,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || `خطا در آپلود ${file.name}`);
+          break;
+        }
+        uploaded.push(data.url);
+      }
+      if (uploaded.length) {
+        setImages((prev) => [...prev, ...uploaded]);
+      }
+    } catch {
+      setError("خطای شبکه هنگام آپلود");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const removeImage = (url: string) => {
+    setImages((prev) => prev.filter((u) => u !== url));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,10 +117,7 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
       isActive: form.isActive,
       isFeatured: form.isFeatured,
       categoryId: form.categoryId || null,
-      images: form.images
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      images,
     };
 
     try {
@@ -222,19 +260,68 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
         />
       </div>
 
+      {/* Images */}
       <div>
-        <label className="mb-1.5 block text-sm text-[#8A8279]">
-          آدرس تصاویر (هر خط یک URL)
-        </label>
-        <textarea
-          name="images"
-          rows={2}
-          value={form.images}
-          onChange={handleChange}
-          className={inputClass}
-          placeholder="/images/products/example.jpg"
-          dir="ltr"
+        <label className="mb-2 block text-sm text-[#8A8279]">تصاویر محصول</label>
+
+        {images.length > 0 && (
+          <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
+            {images.map((url) => (
+              <div
+                key={url}
+                className="group relative aspect-square overflow-hidden rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={url}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeImage(url)}
+                  className="absolute top-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition group-hover:opacity-100"
+                  title="حذف"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          multiple
+          className="hidden"
+          onChange={(e) => handleUpload(e.target.files)}
         />
+
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => fileRef.current?.click()}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#D4AF7A]/35 bg-[#1A1715]/40 px-4 py-8 text-sm text-[#8A8279] transition hover:border-[#D4AF7A]/60 hover:text-[#D4AF7A] disabled:opacity-60"
+        >
+          {uploading ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              در حال آپلود...
+            </>
+          ) : (
+            <>
+              <ImagePlus className="h-5 w-5" />
+              انتخاب و آپلود تصویر از دستگاه
+              <span className="text-xs opacity-70">(JPG / PNG / WebP — حداکثر ۵MB)</span>
+            </>
+          )}
+        </button>
+
+        <p className="mt-2 text-xs text-[#8A8279]">
+          می‌توانید چند تصویر انتخاب کنید. تصویر اول به‌عنوان تصویر اصلی نمایش داده می‌شود.
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-6">
@@ -269,7 +356,7 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
       <div className="flex gap-3 pt-2">
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || uploading}
           className="inline-flex items-center gap-2 rounded-full bg-[#D4AF7A] px-8 py-3 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
