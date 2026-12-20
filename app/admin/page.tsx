@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Package, ShoppingBag, LogOut } from "lucide-react";
+import { Loader2, Package, ShoppingBag, LogOut, Settings } from "lucide-react";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -16,9 +16,7 @@ export default function AdminPage() {
   useEffect(() => {
     fetch("/api/admin/products")
       .then((r) => {
-        if (r.ok) {
-          setAuthed(true);
-        }
+        if (r.ok) setAuthed(true);
       })
       .finally(() => setChecking(false));
   }, []);
@@ -66,20 +64,18 @@ export default function AdminPage() {
 
   if (!authed) {
     return (
-      <div className="mx-auto max-w-sm py-16">
+      <div className="mx-auto max-w-sm py-12 sm:py-16">
         <h1 className="mb-6 text-center text-2xl font-bold text-[#D4AF7A]">
           ورود به پنل مدیریت
         </h1>
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm text-[#8A8279]">
-              رمز عبور ادمین
-            </label>
+            <label className="mb-1.5 block text-sm text-[#8A8279]">رمز عبور ادمین</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-[#D4AF7A]/20 bg-[#1A1715] px-4 py-3 text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50"
+              className="w-full rounded-xl border border-[#D4AF7A]/20 bg-[#1A1715] px-4 py-3.5 text-base text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50"
               placeholder="رمز عبور"
               autoFocus
             />
@@ -88,22 +84,43 @@ export default function AdminPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3.5 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "ورود"}
           </button>
         </form>
         <p className="mt-4 text-center text-xs text-[#8A8279]">
-          رمز پیش‌فرض: avorgan123 (در فایل .env با ADMIN_PASSWORD عوض کنید)
+          رمز از متغیر ADMIN_PASSWORD در فایل .env خوانده می‌شود
         </p>
       </div>
     );
   }
 
+  const cards = [
+    {
+      href: "/admin/products",
+      title: "محصولات",
+      desc: "افزودن، ویرایش، موجودی و تصاویر",
+      icon: Package,
+    },
+    {
+      href: "/admin/orders",
+      title: "سفارش‌ها",
+      desc: "جزئیات، آدرس و تغییر وضعیت",
+      icon: ShoppingBag,
+    },
+    {
+      href: "/admin/settings",
+      title: "تنظیمات تماس",
+      desc: "تلفن، واتساپ، ایمیل و آدرس سایت",
+      icon: Settings,
+    },
+  ];
+
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#F5F0EB]">داشبورد</h1>
+      <div className="mb-8 flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-[#F5F0EB] sm:text-2xl">داشبورد</h1>
         <button
           onClick={handleLogout}
           className="flex items-center gap-2 text-sm text-[#8A8279] hover:text-red-400"
@@ -113,34 +130,22 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Link
-          href="/admin/products"
-          className="flex items-center gap-4 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-6 transition-colors hover:border-[#D4AF7A]/40"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D4AF7A]/15">
-            <Package className="h-6 w-6 text-[#D4AF7A]" />
-          </div>
-          <div>
-            <p className="font-semibold text-[#F5F0EB]">محصولات</p>
-            <p className="text-sm text-[#8A8279]">
-              افزودن، ویرایش، موجودی و قیمت
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/admin/orders"
-          className="flex items-center gap-4 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-6 transition-colors hover:border-[#D4AF7A]/40"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D4AF7A]/15">
-            <ShoppingBag className="h-6 w-6 text-[#D4AF7A]" />
-          </div>
-          <div>
-            <p className="font-semibold text-[#F5F0EB]">سفارش‌ها</p>
-            <p className="text-sm text-[#8A8279]">مشاهده و مدیریت سفارش‌ها</p>
-          </div>
-        </Link>
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {cards.map((c) => (
+          <Link
+            key={c.href}
+            href={c.href}
+            className="flex items-center gap-4 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-5 transition hover:border-[#D4AF7A]/40 sm:p-6"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D4AF7A]/15">
+              <c.icon className="h-6 w-6 text-[#D4AF7A]" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-semibold text-[#F5F0EB]">{c.title}</p>
+              <p className="text-sm text-[#8A8279]">{c.desc}</p>
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   );

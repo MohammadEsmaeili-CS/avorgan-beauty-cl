@@ -41,7 +41,7 @@ type Order = {
     quantity: number;
     total: number;
   }[];
-  user?: { email: string; name: string | null } | null;
+  user?: { email: string | null; name: string | null; phone?: string | null } | null;
 };
 
 export default function AdminOrderDetailPage() {
@@ -85,11 +85,10 @@ export default function AdminOrderDetailPage() {
         body: JSON.stringify({ status, adminNote }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setMsg(data.error || "خطا");
-      } else {
+      if (!res.ok) setMsg(data.error || "خطا");
+      else {
         setOrder(data.order);
-        setMsg("ذخیره شد");
+        setMsg("ذخیره شد ✓");
       }
     } catch {
       setMsg("خطای شبکه");
@@ -117,8 +116,8 @@ export default function AdminOrderDetailPage() {
   }
 
   return (
-    <div className="max-w-3xl">
-      <div className="mb-6 flex items-center gap-2 text-sm text-[#8A8279]">
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-5 flex items-center gap-2 text-sm text-[#8A8279]">
         <Link href="/admin/orders" className="hover:text-[#D4AF7A]">
           سفارش‌ها
         </Link>
@@ -128,46 +127,47 @@ export default function AdminOrderDetailPage() {
         </span>
       </div>
 
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[#F5F0EB]">جزئیات سفارش</h1>
+      <div className="mb-6 flex flex-col gap-1 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="text-xl font-bold text-[#F5F0EB] sm:text-2xl">جزئیات سفارش</h1>
         <span className="text-sm text-[#8A8279]">
           {new Date(order.createdAt).toLocaleString("fa-IR")}
         </span>
       </div>
 
-      {/* Customer */}
-      <section className="mb-6 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-5">
-        <h2 className="mb-4 text-sm font-semibold text-[#D4AF7A]">مشتری / گیرنده</h2>
-        <div className="space-y-2 text-sm">
-          <p className="text-[#F5F0EB] text-base font-medium">{order.customerName}</p>
-          <p className="flex items-center gap-2 text-[#8A8279]">
-            <Phone className="h-4 w-4 text-[#D4AF7A]" />
-            <a href={`tel:${order.customerPhone}`} className="text-[#F5F0EB] hover:text-[#D4AF7A]" dir="ltr">
-              {order.customerPhone}
-            </a>
+      {/* Customer — large readable */}
+      <section className="mb-4 rounded-2xl border border-[#D4AF7A]/20 bg-[#1A1715]/60 p-4 sm:mb-5 sm:p-6">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#D4AF7A] sm:mb-4">
+          مشتری / گیرنده
+        </h2>
+        <p className="mb-3 text-xl font-semibold text-[#F5F0EB] sm:text-2xl">
+          {order.customerName}
+        </p>
+        <a
+          href={`tel:${order.customerPhone}`}
+          className="mb-2 flex items-center gap-2 text-lg text-[#D4AF7A] hover:underline sm:text-xl"
+          dir="ltr"
+        >
+          <Phone className="h-5 w-5 shrink-0" />
+          {order.customerPhone}
+        </a>
+        {order.customerEmail && (
+          <p className="flex items-center gap-2 text-base text-[#8A8279]" dir="ltr">
+            <Mail className="h-4 w-4 shrink-0 text-[#D4AF7A]" />
+            {order.customerEmail}
           </p>
-          {order.customerEmail && (
-            <p className="flex items-center gap-2 text-[#8A8279]">
-              <Mail className="h-4 w-4 text-[#D4AF7A]" />
-              <span className="text-[#F5F0EB]" dir="ltr">{order.customerEmail}</span>
-            </p>
-          )}
-          {order.user?.email && (
-            <p className="text-xs text-[#8A8279]">
-              حساب کاربری: {order.user.name || order.user.email}
-            </p>
-          )}
-        </div>
+        )}
       </section>
 
-      {/* Address */}
-      <section className="mb-6 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#D4AF7A]">
+      {/* Address — large */}
+      <section className="mb-4 rounded-2xl border border-[#D4AF7A]/20 bg-[#1A1715]/60 p-4 sm:mb-5 sm:p-6">
+        <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#D4AF7A]">
           <MapPin className="h-4 w-4" />
           آدرس ارسال
         </h2>
-        <p className="leading-relaxed text-[#F5F0EB]">
-          {order.shippingProvince}، {order.shippingCity}
+        <p className="text-base leading-8 text-[#F5F0EB] sm:text-lg sm:leading-9">
+          <span className="font-medium">{order.shippingProvince}</span>
+          {" — "}
+          <span className="font-medium">{order.shippingCity}</span>
           <br />
           {order.shippingAddress}
           {order.shippingPostal && (
@@ -181,20 +181,25 @@ export default function AdminOrderDetailPage() {
       </section>
 
       {/* Items */}
-      <section className="mb-6 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-5">
-        <h2 className="mb-4 text-sm font-semibold text-[#D4AF7A]">اقلام سفارش</h2>
-        <ul className="space-y-2 text-sm">
+      <section className="mb-4 rounded-2xl border border-[#D4AF7A]/20 bg-[#1A1715]/60 p-4 sm:mb-5 sm:p-6">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#D4AF7A]">
+          اقلام سفارش
+        </h2>
+        <ul className="space-y-3">
           {order.items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-4 text-[#F5F0EB]">
+            <li
+              key={item.id}
+              className="flex justify-between gap-3 text-base text-[#F5F0EB] sm:text-lg"
+            >
               <span>
                 {item.productName}{" "}
                 <span className="text-[#8A8279]">× {item.quantity}</span>
               </span>
-              <span className="text-[#D4AF7A] shrink-0">{formatPrice(item.total)}</span>
+              <span className="shrink-0 text-[#D4AF7A]">{formatPrice(item.total)}</span>
             </li>
           ))}
         </ul>
-        <div className="mt-4 space-y-1 border-t border-[#D4AF7A]/10 pt-4 text-sm">
+        <div className="mt-4 space-y-2 border-t border-[#D4AF7A]/15 pt-4 text-base">
           <div className="flex justify-between text-[#8A8279]">
             <span>جمع محصولات</span>
             <span>{formatPrice(order.subtotal)}</span>
@@ -205,36 +210,31 @@ export default function AdminOrderDetailPage() {
               {order.shippingCost === 0 ? "رایگان" : formatPrice(order.shippingCost)}
             </span>
           </div>
-          {order.discount > 0 && (
-            <div className="flex justify-between text-[#8A8279]">
-              <span>تخفیف</span>
-              <span>{formatPrice(order.discount)}</span>
-            </div>
-          )}
-          <div className="flex justify-between pt-2 text-base font-semibold">
+          <div className="flex justify-between pt-2 text-lg font-semibold sm:text-xl">
             <span className="text-[#F5F0EB]">مبلغ کل</span>
             <span className="text-[#D4AF7A]">{formatPrice(order.total)}</span>
           </div>
         </div>
       </section>
 
-      {/* Customer notes */}
       {order.notes && (
-        <section className="mb-6 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-5">
-          <h2 className="mb-2 text-sm font-semibold text-[#D4AF7A]">توضیح مشتری</h2>
-          <p className="text-sm leading-relaxed text-[#F5F0EB]">{order.notes}</p>
+        <section className="mb-4 rounded-2xl border border-amber-500/20 bg-amber-950/20 p-4 sm:mb-5 sm:p-6">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-400/90">
+            توضیح مشتری
+          </h2>
+          <p className="text-base leading-7 text-[#F5F0EB] sm:text-lg">{order.notes}</p>
         </section>
       )}
 
-      {/* Admin actions */}
-      <section className="rounded-2xl border border-[#D4AF7A]/25 bg-[#1A1715]/70 p-5">
+      {/* Actions */}
+      <section className="rounded-2xl border border-[#D4AF7A]/30 bg-[#1A1715]/80 p-4 sm:p-6">
         <h2 className="mb-4 text-sm font-semibold text-[#D4AF7A]">مدیریت سفارش</h2>
 
-        <label className="mb-1.5 block text-sm text-[#8A8279]">وضعیت</label>
+        <label className="mb-2 block text-sm text-[#8A8279]">وضعیت</label>
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="mb-4 w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3 text-[#F5F0EB] outline-none"
+          className="mb-4 w-full rounded-xl border border-[#D4AF7A]/25 bg-[#0F0D0C] px-4 py-3.5 text-base text-[#F5F0EB] outline-none"
         >
           {STATUSES.map((s) => (
             <option key={s.value} value={s.value}>
@@ -243,32 +243,29 @@ export default function AdminOrderDetailPage() {
           ))}
         </select>
 
-        <label className="mb-1.5 block text-sm text-[#8A8279]">یادداشت داخلی ادمین</label>
+        <label className="mb-2 block text-sm text-[#8A8279]">یادداشت داخلی ادمین</label>
         <textarea
           rows={3}
           value={adminNote}
           onChange={(e) => setAdminNote(e.target.value)}
-          placeholder="مثلاً: با مشتری هماهنگ شد، پیک فلان..."
-          className="mb-4 w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3 text-[#F5F0EB] outline-none"
+          placeholder="مثلاً: با مشتری هماهنگ شد..."
+          className="mb-4 w-full rounded-xl border border-[#D4AF7A]/25 bg-[#0F0D0C] px-4 py-3 text-base text-[#F5F0EB] outline-none"
         />
 
-        {msg && (
-          <p className="mb-3 text-sm text-emerald-400">{msg}</p>
-        )}
+        {msg && <p className="mb-3 text-sm text-emerald-400">{msg}</p>}
 
         <button
           type="button"
           onClick={save}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full bg-[#D4AF7A] px-8 py-3 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3.5 text-base font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60 sm:w-auto sm:px-10"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           ذخیره وضعیت
         </button>
 
-        <p className="mt-4 text-xs leading-relaxed text-[#8A8279]">
-          پیشنهاد مسیر کار: در انتظار → آماده‌سازی (بسته‌بندی) → ارسال‌شده (بعد از تحویل به پست/پیک) → تحویل‌شده.
-          اگر لغو شد وضعیت را «لغو شده» بگذارید.
+        <p className="mt-4 text-xs leading-relaxed text-[#8A8279] sm:text-sm">
+          مسیر پیشنهادی: در انتظار → آماده‌سازی → ارسال‌شده → تحویل‌شده
         </p>
       </section>
     </div>
