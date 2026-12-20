@@ -4,10 +4,6 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "avorgan_admin";
 const TOKEN_PURPOSE = "avorgan-admin-session-v1";
 
-/**
- * رمز ادمین از متغیر محیطی خوانده می‌شود. اگر ست نشده باشد، ورود ادمین غیرفعال است
- * (رمز پیش‌فرض وجود ندارد).
- */
 export function getAdminPassword(): string {
   return process.env.ADMIN_PASSWORD || "";
 }
@@ -16,12 +12,16 @@ export function isAdminLoginEnabled(): boolean {
   return getAdminPassword().length > 0;
 }
 
-/** کلید امضای کوکی: AUTH_SECRET در صورت وجود، وگرنه از رمز ادمین مشتق می‌شود. */
 function getSigningKey(): string {
   return process.env.AUTH_SECRET || getAdminPassword();
 }
 
-/** توکن امضاشده‌ای که به کوکی داده می‌شود؛ بدون دانستن کلید، قابل جعل نیست. */
+function cookieSecure(): boolean {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  return false;
+}
+
 function buildAdminToken(): string {
   return createHmac("sha256", getSigningKey()).update(TOKEN_PURPOSE).digest("hex");
 }
@@ -46,7 +46,7 @@ export function adminCookieOptions(maxAge = 60 * 60 * 24 * 7) {
     name: COOKIE_NAME,
     value: buildAdminToken(),
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: cookieSecure(),
     sameSite: "lax" as const,
     path: "/",
     maxAge,
@@ -58,6 +58,8 @@ export function clearAdminCookieOptions() {
     name: COOKIE_NAME,
     value: "",
     httpOnly: true,
+    secure: cookieSecure(),
+    sameSite: "lax" as const,
     path: "/",
     maxAge: 0,
   };

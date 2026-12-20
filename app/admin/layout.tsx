@@ -24,6 +24,7 @@ export default async function AdminLayout({
                 {[
                   { href: "/admin/products", label: "محصولات" },
                   { href: "/admin/orders", label: "سفارش‌ها" },
+                  { href: "/admin/users", label: "مشتریان" },
                   { href: "/admin/settings", label: "تنظیمات" },
                 ].map((l) => (
                   <Link

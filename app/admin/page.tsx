@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Package, ShoppingBag, LogOut, Settings } from "lucide-react";
+import { Loader2, Package, ShoppingBag, LogOut, Settings, Users } from "lucide-react";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -110,6 +110,12 @@ export default function AdminPage() {
       icon: ShoppingBag,
     },
     {
+      href: "/admin/users",
+      title: "مشتریان",
+      desc: "اعضا، موبایل و تعداد خرید",
+      icon: Users,
+    },
+    {
       href: "/admin/settings",
       title: "تنظیمات تماس",
       desc: "تلفن، واتساپ، ایمیل و آدرس سایت",
@@ -130,7 +136,7 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
         {cards.map((c) => (
           <Link
             key={c.href}
