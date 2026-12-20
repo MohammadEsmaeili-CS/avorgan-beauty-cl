@@ -40,7 +40,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  // بارگذاری از localStorage
   useEffect(() => {
     try {
       const stored = localStorage.getItem(CART_KEY);
@@ -53,7 +52,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
-  // ذخیره در localStorage
   useEffect(() => {
     if (hydrated) {
       localStorage.setItem(CART_KEY, JSON.stringify(items));
@@ -65,13 +63,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setItems((prev) => {
         const existing = prev.find((i) => i.id === item.id);
         if (existing) {
+          const newQty = Math.min(
+            existing.quantity + quantity,
+            item.stock
+          );
           return prev.map((i) =>
-            i.id === item.id
-              ? { ...i, quantity: i.quantity + quantity }
-              : i
+            i.id === item.id ? { ...i, quantity: newQty, stock: item.stock } : i
           );
         }
-        return [...prev, { ...item, quantity }];
+        return [
+          ...prev,
+          { ...item, quantity: Math.min(quantity, item.stock) },
+        ];
       });
     },
     []
@@ -87,7 +90,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, quantity } : i))
+      prev.map((i) =>
+        i.id === id
+          ? { ...i, quantity: Math.min(quantity, i.stock) }
+          : i
+      )
     );
   }, []);
 

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
 
 export default function Header() {
-  const { totalItems } = useCart();
+  const { totalItems, setIsOpen } = useCart();
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 bg-brand-bg/80 backdrop-blur-md border-b border-brand-border">
@@ -31,18 +32,24 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Link
-            href="/cart"
-            className="relative text-sm text-brand-muted hover:text-brand-gold transition"
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="relative flex items-center gap-1.5 text-sm text-brand-muted hover:text-brand-gold transition"
+            aria-label="سبد خرید"
           >
-            سبد خرید
+            <ShoppingBag className="h-5 w-5" />
+            <span className="hidden sm:inline">سبد خرید</span>
             {totalItems > 0 && (
               <span className="absolute -top-2 -left-3 bg-brand-gold text-brand-bg text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
                 {totalItems > 9 ? "۹+" : totalItems}
               </span>
             )}
-          </Link>
-          <Link href="/products" className="btn-primary text-sm px-5 py-2 hidden sm:inline-flex">
+          </button>
+          <Link
+            href="/products"
+            className="btn-primary text-sm px-5 py-2 hidden sm:inline-flex"
+          >
             فروشگاه
           </Link>
         </div>
