@@ -23,63 +23,67 @@ export default function ProductCard({ product }: ProductCardProps) {
   const discount = getDiscountPercent(product.price, product.compareAtPrice);
 
   return (
-    <div className="group border border-brand-border rounded-2xl overflow-hidden hover:border-brand-gold/40 transition-all duration-500 bg-brand-bg-soft/30">
+    <div className="group overflow-hidden rounded-2xl border border-[#D4AF7A]/12 bg-[#1A1715]/35 transition-all duration-500 hover:border-[#D4AF7A]/35 hover:shadow-[0_0_40px_-12px_rgba(212,175,122,0.25)]">
       <Link href={`/products/${product.slug}`} className="block">
-        <div className="aspect-[4/5] bg-brand-bg-soft flex items-center justify-center relative overflow-hidden">
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#141210]">
           {product.images[0] ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={product.images[0]}
               alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
           ) : (
-            <div className="text-brand-muted text-sm flex flex-col items-center gap-2">
-              <span className="text-4xl opacity-30">✦</span>
-              <span>تصویر محصول</span>
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-[#8A8279]">
+              <span className="text-3xl opacity-30">✦</span>
+              <span className="text-xs">تصویر محصول</span>
             </div>
           )}
 
+          {/* soft gradient at bottom of image */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0F0D0C]/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
           {discount && (
-            <span className="absolute top-3 right-3 bg-brand-gold text-brand-bg text-xs font-medium px-2.5 py-1 rounded-full">
+            <span className="absolute top-3 right-3 rounded-full bg-[#D4AF7A] px-2.5 py-1 text-[11px] font-medium text-[#0F0D0C]">
               {discount}٪ تخفیف
             </span>
           )}
 
           {product.stock <= 0 && (
-            <span className="absolute inset-0 bg-black/60 flex items-center justify-center text-brand-text text-sm">
+            <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-sm text-[#F5F0EB]">
               ناموجود
             </span>
           )}
         </div>
       </Link>
 
-      <div className="p-5 md:p-6">
+      <div className="p-4 sm:p-5 md:p-6">
         <Link href={`/products/${product.slug}`}>
-          <h3 className="text-lg text-brand-text mb-1.5 group-hover:text-brand-gold transition-colors">
+          <h3 className="mb-1.5 text-sm text-[#F5F0EB] transition-colors group-hover:text-[#D4AF7A] sm:text-base md:text-lg">
             {product.name}
           </h3>
         </Link>
 
         {product.shortDesc && (
-          <p className="text-brand-muted text-sm mb-4 line-clamp-2 leading-relaxed">
+          <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-[#8A8279] sm:mb-4 sm:text-sm">
             {product.shortDesc}
           </p>
         )}
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex flex-col">
-            <span className="text-brand-gold font-medium">
+            <span className="text-sm font-medium text-[#D4AF7A] sm:text-base">
               {formatPrice(product.price)}
             </span>
             {product.compareAtPrice && product.compareAtPrice > product.price && (
-              <span className="text-brand-muted text-xs line-through">
+              <span className="text-[11px] text-[#8A8279] line-through sm:text-xs">
                 {formatPrice(product.compareAtPrice)}
               </span>
             )}
           </div>
 
           <button
+            type="button"
             onClick={() =>
               addItem({
                 id: product.id,
@@ -91,7 +95,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               })
             }
             disabled={product.stock <= 0}
-            className="text-sm text-brand-muted hover:text-brand-gold transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="text-xs text-[#8A8279] transition hover:text-[#D4AF7A] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
           >
             افزودن به سبد
           </button>
