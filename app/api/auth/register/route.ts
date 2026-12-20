@@ -6,12 +6,13 @@ import {
   createSessionToken,
   userCookieOptions,
 } from "@/lib/customer-auth";
+import { isValidIranMobile, normalizePhone } from "@/lib/phone";
 
 const schema = z.object({
   name: z.string().min(2, "نام حداقل ۲ کاراکتر باشد"),
-  email: z.string().email("ایمیل معتبر نیست"),
-  phone: z.string().min(10, "شماره موبایل معتبر نیست").optional().or(z.literal("")),
+  phone: z.string().min(10, "شماره موبایل معتبر نیست"),
   password: z.string().min(6, "رمز عبور حداقل ۶ کاراکتر باشد"),
+  email: z.string().email().optional().or(z.literal("")),
 });
 
 export async function POST(req: NextRequest) {
@@ -25,34 +26,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, password } = parsed.data;
-    const phone = parsed.data.phone?.trim() || null;
-    const emailNorm = email.trim().toLowerCase();
+    const phone = normalizePhone(parsed.data.phone);
+    if (!isValidIranMobile(phone)) {
+      return NextResponse.json(
+        { error: "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷)" },
+        { status: 400 }
+      );
+    }
+
+    const email =
+      parsed.data.email?.trim()
+        ? parsed.data.email.trim().toLowerCase()
+        : null;
 
     const existing = await prisma.user.findFirst({
       where: {
-        OR: [
-          { email: emailNorm },
-          ...(phone ? [{ phone }] : []),
-        ],
+        OR: [{ phone }, ...(email ? [{ email }] : [])],
       },
     });
     if (existing) {
       return NextResponse.json(
-        { error: "این ایمیل یا موبایل قبلاً ثبت شده است" },
+        { error: "این شماره موبایل قبلاً ثبت شده است" },
         { status: 409 }
       );
     }
 
     const user = await prisma.user.create({
       data: {
-        name,
-        email: emailNorm,
+        name: parsed.data.name,
         phone,
-        passwordHash: hashPassword(password),
+        email,
+        passwordHash: hashPassword(parsed.data.password),
         role: "USER",
       },
-      select: { id: true, name: true, email: true, phone: true },
+      select: { id: true, name: true, phone: true, email: true },
     });
 
     const token = createSessionToken(user.id);

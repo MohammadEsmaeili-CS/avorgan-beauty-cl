@@ -6,9 +6,10 @@ import {
   createSessionToken,
   userCookieOptions,
 } from "@/lib/customer-auth";
+import { normalizePhone } from "@/lib/phone";
 
 const schema = z.object({
-  email: z.string().email("ایمیل معتبر نیست"),
+  phone: z.string().min(10, "شماره موبایل را وارد کنید"),
   password: z.string().min(1, "رمز عبور را وارد کنید"),
 });
 
@@ -23,11 +24,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const emailNorm = parsed.data.email.trim().toLowerCase();
-    const user = await prisma.user.findUnique({ where: { email: emailNorm } });
+    const phone = normalizePhone(parsed.data.phone);
+    const user = await prisma.user.findUnique({ where: { phone } });
     if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
       return NextResponse.json(
-        { error: "ایمیل یا رمز عبور اشتباه است" },
+        { error: "شماره موبایل یا رمز عبور اشتباه است" },
         { status: 401 }
       );
     }
@@ -38,8 +39,8 @@ export async function POST(req: NextRequest) {
       user: {
         id: user.id,
         name: user.name,
-        email: user.email,
         phone: user.phone,
+        email: user.email,
       },
     });
     const opts = userCookieOptions(token);

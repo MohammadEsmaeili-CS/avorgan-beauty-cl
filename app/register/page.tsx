@@ -11,7 +11,6 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
-    email: "",
     phone: "",
     password: "",
     password2: "",
@@ -35,7 +34,6 @@ export default function RegisterPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: form.name,
-          email: form.email,
           phone: form.phone,
           password: form.password,
         }),
@@ -55,15 +53,15 @@ export default function RegisterPage() {
   };
 
   const input =
-    "w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3 text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50";
+    "w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3.5 text-base text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50";
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
+    <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
       <h1 className="mb-2 text-center text-2xl font-bold text-[#F5F0EB]">
         ساخت حساب کاربری
       </h1>
       <p className="mb-8 text-center text-sm text-[#8A8279]">
-        برای پیگیری سفارش‌ها حساب بسازید
+        با شماره موبایل ثبت‌نام کنید — بدون نیاز به ایمیل
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -72,26 +70,16 @@ export default function RegisterPage() {
           <input name="name" required value={form.name} onChange={handleChange} className={input} />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm text-[#8A8279]">ایمیل *</label>
-          <input
-            name="email"
-            type="email"
-            required
-            value={form.email}
-            onChange={handleChange}
-            className={input}
-            dir="ltr"
-          />
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm text-[#8A8279]">موبایل</label>
+          <label className="mb-1.5 block text-sm text-[#8A8279]">شماره موبایل *</label>
           <input
             name="phone"
             type="tel"
+            required
+            inputMode="numeric"
             value={form.phone}
             onChange={handleChange}
             className={input}
-            placeholder="0912xxxxxxx"
+            placeholder="09121234567"
             dir="ltr"
           />
         </div>
@@ -131,7 +119,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3.5 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3.5 text-base font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           ثبت‌نام
@@ -141,7 +129,7 @@ export default function RegisterPage() {
       <p className="mt-6 text-center text-sm text-[#8A8279]">
         قبلاً حساب دارید؟{" "}
         <Link href="/login" className="text-[#D4AF7A] hover:underline">
-          ورود
+          ورود با موبایل
         </Link>
       </p>
     </div>

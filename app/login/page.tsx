@@ -9,7 +9,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ phone: "", password: "" });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,25 +36,27 @@ export default function LoginPage() {
   };
 
   const input =
-    "w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3 text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50";
+    "w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3.5 text-base text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50";
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
+    <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
       <h1 className="mb-2 text-center text-2xl font-bold text-[#F5F0EB]">ورود</h1>
       <p className="mb-8 text-center text-sm text-[#8A8279]">
-        به حساب کاربری آوُرگان بیوتی وارد شوید
+        با شماره موبایل و رمز عبور وارد شوید
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm text-[#8A8279]">ایمیل</label>
+          <label className="mb-1.5 block text-sm text-[#8A8279]">شماره موبایل</label>
           <input
-            name="email"
-            type="email"
+            name="phone"
+            type="tel"
             required
-            value={form.email}
-            onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+            inputMode="numeric"
+            value={form.phone}
+            onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
             className={input}
+            placeholder="09121234567"
             dir="ltr"
           />
         </div>
@@ -80,7 +82,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3.5 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3.5 text-base font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           ورود
@@ -90,7 +92,7 @@ export default function LoginPage() {
       <p className="mt-6 text-center text-sm text-[#8A8279]">
         حساب ندارید؟{" "}
         <Link href="/register" className="text-[#D4AF7A] hover:underline">
-          ثبت‌نام
+          ثبت‌نام با موبایل
         </Link>
       </p>
     </div>
