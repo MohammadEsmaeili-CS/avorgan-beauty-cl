@@ -25,7 +25,7 @@ enum OrderStatus {
 
 model User {
   id            String    @id @default(cuid())
-  email         String    @unique
+  email         String?   @unique
   phone         String?   @unique
   passwordHash  String
   name          String?
@@ -41,7 +41,7 @@ model Address {
   id          String   @id @default(cuid())
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title       String?  // مثلاً منزل، محل کار
+  title       String?
   fullName    String
   phone       String
   province    String
@@ -77,12 +77,12 @@ model Product {
   slug            String   @unique
   description     String?
   shortDesc       String?
-  price           Int      // به تومان
-  compareAtPrice  Int?     // قیمت قبل از تخفیف
+  price           Int
+  compareAtPrice  Int?
   stock           Int      @default(0)
   sku             String?
-  images          String[] // آرایه URL تصاویر
-  features        String[] // ویژگی‌ها
+  images          String[]
+  features        String[]
   isActive        Boolean  @default(true)
   isFeatured      Boolean  @default(false)
   categoryId      String?
@@ -96,36 +96,32 @@ model Product {
 
 model Order {
   id              String      @id @default(cuid())
-  orderNumber     String      @unique // مثلاً AV-14031220-001
+  orderNumber     String      @unique
   userId          String?
   user            User?       @relation(fields: [userId], references: [id])
   status          OrderStatus @default(PENDING)
-  
-  // اطلاعات خریدار (حتی اگر مهمان باشد)
+
   customerName    String
   customerPhone   String
   customerEmail   String?
-  
-  // آدرس ارسال
+
   shippingProvince String
   shippingCity     String
   shippingAddress  String
   shippingPostal   String?
-  
-  // مبالغ (تومان)
+
   subtotal        Int
   shippingCost    Int         @default(0)
   discount        Int         @default(0)
   total           Int
-  
-  // پرداخت
-  paymentRef      String?     // RefNum از سپ
-  paymentTrace    String?     // TraceNo
+
+  paymentRef      String?
+  paymentTrace    String?
   paidAt          DateTime?
-  
+
   notes           String?
   adminNote       String?
-  
+
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -138,9 +134,9 @@ model OrderItem {
   order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId   String
   product     Product @relation(fields: [productId], references: [id])
-  
-  productName String  // برای آرشیو حتی اگر محصول حذف شد
-  price       Int     // قیمت در زمان خرید
+
+  productName String
+  price       Int
   quantity    Int
   total       Int
 }
