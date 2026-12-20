@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: avorgan-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: avorgan
+      # رمز از فایل .env خوانده می‌شود (همان مقداری که در DATABASE_URL است)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD را در فایل .env تنظیم کنید}
+      POSTGRES_DB: avorgan_beauty
+    ports:
+      # فقط از همین سرور قابل دسترس است، نه از اینترنت
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U avorgan -d avorgan_beauty"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # بعداً می‌تونیم اپ رو هم اینجا اضافه کنیم
+  # app:
+  #   build: .
+  #   ...
+
+volumes:
+  postgres_data:

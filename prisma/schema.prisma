@@ -1,0 +1,153 @@
+// Avorgan Beauty - Database Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  phone         String?   @unique
+  passwordHash  String
+  name          String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  orders        Order[]
+  addresses     Address[]
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String?  // مثلاً منزل، محل کار
+  fullName    String
+  phone       String
+  province    String
+  city        String
+  address     String
+  postalCode  String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  nameEn      String?
+  slug        String    @unique
+  description String?
+  image       String?
+  parentId    String?
+  parent      Category? @relation("CategoryToCategory", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryToCategory")
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products    Product[]
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  name            String
+  nameEn          String?
+  slug            String   @unique
+  description     String?
+  shortDesc       String?
+  price           Int      // به تومان
+  compareAtPrice  Int?     // قیمت قبل از تخفیف
+  stock           Int      @default(0)
+  sku             String?
+  images          String[] // آرایه URL تصاویر
+  features        String[] // ویژگی‌ها
+  isActive        Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  categoryId      String?
+  category        Category? @relation(fields: [categoryId], references: [id])
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  orderItems      OrderItem[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique // مثلاً AV-14031220-001
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id])
+  status          OrderStatus @default(PENDING)
+  
+  // اطلاعات خریدار (حتی اگر مهمان باشد)
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  
+  // آدرس ارسال
+  shippingProvince String
+  shippingCity     String
+  shippingAddress  String
+  shippingPostal   String?
+  
+  // مبالغ (تومان)
+  subtotal        Int
+  shippingCost    Int         @default(0)
+  discount        Int         @default(0)
+  total           Int
+  
+  // پرداخت
+  paymentRef      String?     // RefNum از سپ
+  paymentTrace    String?     // TraceNo
+  paidAt          DateTime?
+  
+  notes           String?
+  adminNote       String?
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  
+  productName String  // برای آرشیو حتی اگر محصول حذف شد
+  price       Int     // قیمت در زمان خرید
+  quantity    Int
+  total       Int
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
