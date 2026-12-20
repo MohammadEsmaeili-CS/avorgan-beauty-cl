@@ -23,7 +23,7 @@ export default async function EditProductPage({ params }: Props) {
       prisma.product.findUnique({ where: { id } }),
       prisma.category.findMany({
         where: { isActive: true },
-        orderBy: { order: "asc" },
+        orderBy: { sortOrder: "asc" },
         select: { id: true, name: true },
       }),
     ]);

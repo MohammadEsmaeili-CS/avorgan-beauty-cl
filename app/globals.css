@@ -1,6 +1,17 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@theme {
+  --color-brand-bg: #0F0D0C;
+  --color-brand-bg-soft: #1A1715;
+  --color-brand-gold: #D4AF7A;
+  --color-brand-gold-light: #E8D5B5;
+  --color-brand-cream: #F5EDE0;
+  --color-brand-text: #F8F5F0;
+  --color-brand-muted: #A89F94;
+  --color-brand-border: #2A2522;
+  --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
+  --font-display: var(--font-cormorant), serif;
+  --background-image-gold-gradient: linear-gradient(135deg, #D4AF7A 0%, #E8D5B5 50%, #D4AF7A 100%);
+}
 
 :root {
   --background: #0F0D0C;

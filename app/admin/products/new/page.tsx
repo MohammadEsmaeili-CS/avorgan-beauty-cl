@@ -16,7 +16,7 @@ export default async function NewProductPage() {
   try {
     categories = await prisma.category.findMany({
       where: { isActive: true },
-      orderBy: { order: "asc" },
+      orderBy: { sortOrder: "asc" },
       select: { id: true, name: true },
     });
   } catch {

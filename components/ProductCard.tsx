@@ -9,7 +9,7 @@ interface ProductCardProps {
     id: string;
     name: string;
     slug: string;
-    shortDesc: string | null;
+    shortDesc?: string | null;
     price: number;
     compareAtPrice: number | null;
     stock: number;
