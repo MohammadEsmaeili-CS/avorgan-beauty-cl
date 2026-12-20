@@ -64,3 +64,85 @@ body {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
 }
+
+/* ─── First-visit intro splash ─── */
+@keyframes intro-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-title-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.35em;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.12em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-line-grow {
+  from {
+    width: 0;
+    opacity: 0.4;
+  }
+  to {
+    width: 8rem;
+    opacity: 1;
+  }
+}
+
+@keyframes intro-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.08);
+  }
+}
+
+.intro-title {
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  animation: intro-title-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.intro-line {
+  animation: intro-line-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+}
+
+.intro-fade-up {
+  animation: intro-fade-up 0.8s ease-out 0.05s both;
+}
+
+.intro-fade-up-delay {
+  animation: intro-fade-up 0.8s ease-out 1s both;
+}
+
+.intro-glow {
+  animation: intro-glow-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-title,
+  .intro-line,
+  .intro-fade-up,
+  .intro-fade-up-delay,
+  .intro-glow {
+    animation: none !important;
+    opacity: 1 !important;
+    width: 8rem;
+    transform: none !important;
+  }
+}

@@ -4,6 +4,7 @@ import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import Header from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
+import { IntroSplash } from "@/components/IntroSplash";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic"],
@@ -30,6 +31,7 @@ export default function RootLayout({
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
       <body className="min-h-screen bg-[#0F0D0C] text-[#F5F0EB] antialiased">
         <CartProvider>
+          <IntroSplash />
           <Header />
           <main className="pt-16">{children}</main>
           <CartDrawer />
