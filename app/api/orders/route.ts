@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
+import { getCurrentUser } from "@/lib/customer-auth";
 import { z } from "zod";
 
 const orderSchema = z.object({
@@ -36,6 +37,7 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+    const currentUser = await getCurrentUser();
 
     const productIds = data.items.map((i) => i.productId);
     const products = await prisma.product.findMany({
@@ -104,9 +106,10 @@ export async function POST(req: NextRequest) {
         data: {
           orderNumber,
           status: "PENDING",
+          userId: currentUser?.id || null,
           customerName: data.customerName,
           customerPhone: data.customerPhone,
-          customerEmail: data.customerEmail || null,
+          customerEmail: data.customerEmail || currentUser?.email || null,
           shippingProvince: data.province,
           shippingCity: data.city,
           shippingAddress: data.address,
