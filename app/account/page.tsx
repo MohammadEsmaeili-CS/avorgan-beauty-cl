@@ -4,14 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
+import { useAuth } from "@/components/AuthProvider";
 import { Loader2, LogOut, Package } from "lucide-react";
-
-type User = {
-  id: string;
-  name: string | null;
-  email: string;
-  phone: string | null;
-};
 
 type Order = {
   id: string;
@@ -34,33 +28,29 @@ const statusLabel: Record<string, string> = {
 
 export default function AccountPage() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const { user, loading: authLoading, logout, refresh } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [ordersLoading, setOrdersLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null)),
-      fetch("/api/auth/orders").then((r) => (r.ok ? r.json() : { orders: [] })),
-    ])
-      .then(([me, ord]) => {
-        if (!me?.user) {
-          router.replace("/login");
-          return;
-        }
-        setUser(me.user);
-        setOrders(ord?.orders || []);
-      })
-      .finally(() => setLoading(false));
-  }, [router]);
+    if (authLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    fetch("/api/auth/orders", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { orders: [] }))
+      .then((data) => setOrders(data.orders || []))
+      .finally(() => setOrdersLoading(false));
+  }, [user, authLoading, router]);
 
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+  const handleLogout = async () => {
+    await logout();
     router.push("/");
     router.refresh();
   };
 
-  if (loading) {
+  if (authLoading || (!user && ordersLoading)) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-[#D4AF7A]" />
@@ -75,14 +65,14 @@ export default function AccountPage() {
       <div className="mb-10 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#F5F0EB]">حساب کاربری</h1>
-          <p className="mt-1 text-[#8A8279]">{user.name || user.email}</p>
+          <p className="mt-1 text-[#8A8279]">{user.name || "کاربر"}</p>
           <p className="text-sm text-[#8A8279]" dir="ltr">
-            {user.email}
-            {user.phone ? ` · ${user.phone}` : ""}
+            {user.phone}
+            {user.email ? ` · ${user.email}` : ""}
           </p>
         </div>
         <button
-          onClick={logout}
+          onClick={handleLogout}
           className="flex items-center gap-2 text-sm text-[#8A8279] hover:text-red-400"
         >
           <LogOut className="h-4 w-4" />
@@ -95,14 +85,15 @@ export default function AccountPage() {
         سفارش‌های من
       </h2>
 
-      {orders.length === 0 ? (
+      {ordersLoading ? (
+        <div className="flex justify-center py-10">
+          <Loader2 className="h-6 w-6 animate-spin text-[#D4AF7A]" />
+        </div>
+      ) : orders.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D4AF7A]/20 py-14 text-center text-[#8A8279]">
           هنوز سفارشی ندارید.
           <div className="mt-4">
-            <Link
-              href="/products"
-              className="text-[#D4AF7A] hover:underline"
-            >
+            <Link href="/products" className="text-[#D4AF7A] hover:underline">
               مشاهده محصولات
             </Link>
           </div>

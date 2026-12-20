@@ -1,19 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShoppingBag, User } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { useAuth } from "./AuthProvider";
 
 export default function Header() {
   const { totalItems, setIsOpen } = useCart();
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => setLoggedIn(r.ok))
-      .catch(() => setLoggedIn(false));
-  }, []);
+  const { user, loading } = useAuth();
+  const loggedIn = !!user;
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 bg-brand-bg/80 backdrop-blur-md border-b border-brand-border">
@@ -46,7 +41,9 @@ export default function Header() {
             aria-label={loggedIn ? "حساب کاربری" : "ورود"}
           >
             <User className="h-5 w-5" />
-            <span className="hidden sm:inline">{loggedIn ? "حساب من" : "ورود"}</span>
+            <span className="hidden sm:inline">
+              {loading ? "..." : loggedIn ? "حساب من" : "ورود"}
+            </span>
           </Link>
 
           <button

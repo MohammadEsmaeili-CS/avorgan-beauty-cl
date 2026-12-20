@@ -2,11 +2,20 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
-const COOKIE_NAME = "avorgan_user";
-const SESSION_DAYS = 14;
+export const USER_COOKIE_NAME = "avorgan_user";
+const SESSION_DAYS = 30;
 
 function getSigningKey(): string {
   return process.env.AUTH_SECRET || process.env.ADMIN_PASSWORD || "dev-only-change-me";
+}
+
+/** روی HTTP نباید secure باشد وگرنه مرورگر کوکی را ذخیره نمی‌کند */
+function cookieSecure(): boolean {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  // اگر سایت با HTTPS پشت nginx است و NODE_ENV=production:
+  // فقط وقتی صریحاً گفته شده secure کن؛ پیش‌فرض false تا روی HTTP هم بماند
+  return false;
 }
 
 export function hashPassword(password: string): string {
@@ -26,7 +35,6 @@ export function verifyPassword(password: string, stored: string): boolean {
   }
 }
 
-/** signed cookie value: userId.exp.sig */
 export function createSessionToken(userId: string): string {
   const exp = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
   const payload = `${userId}.${exp}`;
@@ -41,7 +49,9 @@ export function parseSessionToken(token: string): { userId: string } | null {
   const payload = `${userId}.${expStr}`;
   const expected = createHmac("sha256", getSigningKey()).update(payload).digest("hex");
   try {
-    if (!timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   } catch {
     return null;
   }
@@ -52,10 +62,10 @@ export function parseSessionToken(token: string): { userId: string } | null {
 
 export function userCookieOptions(token: string) {
   return {
-    name: COOKIE_NAME,
+    name: USER_COOKIE_NAME,
     value: token,
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: cookieSecure(),
     sameSite: "lax" as const,
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
@@ -64,9 +74,11 @@ export function userCookieOptions(token: string) {
 
 export function clearUserCookieOptions() {
   return {
-    name: COOKIE_NAME,
+    name: USER_COOKIE_NAME,
     value: "",
     httpOnly: true,
+    secure: cookieSecure(),
+    sameSite: "lax" as const,
     path: "/",
     maxAge: 0,
   };
@@ -74,12 +86,12 @@ export function clearUserCookieOptions() {
 
 export async function getCurrentUser() {
   const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
+  const token = cookieStore.get(USER_COOKIE_NAME)?.value;
   if (!token) return null;
   const parsed = parseSessionToken(token);
   if (!parsed) return null;
   try {
-    const user = await prisma.user.findUnique({
+    return await prisma.user.findUnique({
       where: { id: parsed.userId },
       select: {
         id: true,
@@ -90,7 +102,6 @@ export async function getCurrentUser() {
         createdAt: true,
       },
     });
-    return user;
   } catch {
     return null;
   }
