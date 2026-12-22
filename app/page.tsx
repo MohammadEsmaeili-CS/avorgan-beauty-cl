@@ -23,6 +23,12 @@ async function getFeatured() {
         images: true,
         stock: true,
         isFeatured: true,
+        variants: {
+          where: { isActive: true },
+          orderBy: { sortOrder: "asc" },
+          select: { id: true, colorHex: true },
+          take: 12,
+        },
       },
     });
   } catch {
