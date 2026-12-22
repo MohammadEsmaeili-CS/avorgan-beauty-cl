@@ -20,6 +20,7 @@ const orderSchema = z.object({
     .array(
       z.object({
         productId: z.string(),
+        variantId: z.string().optional().nullable(),
         quantity: z.number().int().min(1),
       })
     )
@@ -41,12 +42,15 @@ export async function POST(req: NextRequest) {
     const data = parsed.data;
     const currentUser = await getCurrentUser();
 
-    const productIds = data.items.map((i) => i.productId);
+    const productIds = [...new Set(data.items.map((i) => i.productId))];
     const products = await prisma.product.findMany({
       where: { id: { in: productIds }, isActive: true },
+      include: {
+        variants: { where: { isActive: true } },
+      },
     });
 
-    if (products.length !== new Set(productIds).size) {
+    if (products.length !== productIds.length) {
       return NextResponse.json(
         { error: "یک یا چند محصول یافت نشد یا غیرفعال است" },
         { status: 400 }
@@ -57,30 +61,66 @@ export async function POST(req: NextRequest) {
     let subtotal = 0;
     const orderItemsData: {
       productId: string;
+      variantId: string | null;
       productName: string;
+      variantName: string | null;
       price: number;
       quantity: number;
       total: number;
     }[] = [];
 
+    // برای کم کردن موجودی
+    const stockOps: { type: "product" | "variant"; id: string; qty: number; label: string }[] = [];
+
     for (const item of data.items) {
       const product = productMap.get(item.productId)!;
-      if (product.stock < item.quantity) {
+      const variant = item.variantId
+        ? product.variants.find((v) => v.id === item.variantId)
+        : null;
+
+      if (item.variantId && !variant) {
         return NextResponse.json(
-          {
-            error: `موجودی «${product.name}» کافی نیست (موجود: ${product.stock})`,
-          },
+          { error: `واریانت انتخاب‌شده برای «${product.name}» معتبر نیست` },
           { status: 400 }
         );
       }
-      const lineTotal = product.price * item.quantity;
+
+      // اگر محصول واریانت دارد، باید واریانت انتخاب شده باشد
+      if (product.variants.length > 0 && !variant) {
+        return NextResponse.json(
+          { error: `برای «${product.name}» باید رنگ/نوع انتخاب شود` },
+          { status: 400 }
+        );
+      }
+
+      const price = variant?.price ?? product.price;
+      const stock = variant ? variant.stock : product.stock;
+      const label = variant ? `${product.name} — ${variant.name}` : product.name;
+
+      if (stock < item.quantity) {
+        return NextResponse.json(
+          { error: `موجودی «${label}» کافی نیست (موجود: ${stock})` },
+          { status: 400 }
+        );
+      }
+
+      const lineTotal = price * item.quantity;
       subtotal += lineTotal;
       orderItemsData.push({
         productId: product.id,
+        variantId: variant?.id ?? null,
         productName: product.name,
-        price: product.price,
+        variantName: variant?.name ?? null,
+        price,
         quantity: item.quantity,
         total: lineTotal,
+      });
+
+      stockOps.push({
+        type: variant ? "variant" : "product",
+        id: variant ? variant.id : product.id,
+        qty: item.quantity,
+        label,
       });
     }
 
@@ -100,18 +140,19 @@ export async function POST(req: NextRequest) {
     const orderNumber = generateOrderNumber();
 
     const order = await prisma.$transaction(async (tx) => {
-      for (const item of data.items) {
-        const updated = await tx.product.updateMany({
-          where: {
-            id: item.productId,
-            stock: { gte: item.quantity },
-          },
-          data: {
-            stock: { decrement: item.quantity },
-          },
-        });
-        if (updated.count === 0) {
-          throw new Error("STOCK_ERROR");
+      for (const op of stockOps) {
+        if (op.type === "variant") {
+          const updated = await tx.productVariant.updateMany({
+            where: { id: op.id, stock: { gte: op.qty } },
+            data: { stock: { decrement: op.qty } },
+          });
+          if (updated.count === 0) throw new Error("STOCK_ERROR");
+        } else {
+          const updated = await tx.product.updateMany({
+            where: { id: op.id, stock: { gte: op.qty } },
+            data: { stock: { decrement: op.qty } },
+          });
+          if (updated.count === 0) throw new Error("STOCK_ERROR");
         }
       }
 

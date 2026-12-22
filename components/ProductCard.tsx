@@ -16,8 +16,8 @@ interface ProductCardProps {
     stock: number;
     images: string[];
     isFeatured?: boolean;
+    variants?: { id: string; colorHex: string | null }[];
   };
-  /** برای اولین کارت‌های صفحه اول — LCP بهتر */
   priority?: boolean;
 }
 
@@ -25,6 +25,11 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
   const { addItem } = useCart();
   const discount = getDiscountPercent(product.price, product.compareAtPrice);
   const src = product.images[0] || null;
+  const variants = product.variants || [];
+  const hasVariants = variants.length > 0;
+  const totalStock = hasVariants
+    ? undefined // موجودی دقیق در صفحه محصول
+    : product.stock;
 
   return (
     <div className="group overflow-hidden rounded-2xl border border-brand-border bg-brand-bg-soft/60 transition-all duration-500 hover:border-brand-gold/40 hover:shadow-[0_0_40px_-12px_rgba(201,160,139,0.22)]">
@@ -55,7 +60,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             </span>
           )}
 
-          {product.stock <= 0 && (
+          {!hasVariants && product.stock <= 0 && (
             <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-sm text-white">
               ناموجود
             </span>
@@ -70,6 +75,23 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           </h3>
         </Link>
 
+        {hasVariants && (
+          <div className="mb-2 flex items-center gap-1.5">
+            <div className="flex -space-x-1 space-x-reverse">
+              {variants.slice(0, 6).map((v) => (
+                <span
+                  key={v.id}
+                  className="h-3.5 w-3.5 rounded-full border border-brand-border"
+                  style={{ backgroundColor: v.colorHex || "#C9A08B" }}
+                />
+              ))}
+            </div>
+            <span className="text-[11px] text-brand-muted">
+              {variants.length} رنگ
+            </span>
+          </div>
+        )}
+
         {product.shortDesc && (
           <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-brand-muted sm:mb-4 sm:text-sm">
             {product.shortDesc}
@@ -79,32 +101,42 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-col">
             <span className="text-sm font-medium text-brand-gold sm:text-base">
-              {formatPrice(product.price)}
+              {hasVariants ? `از ${formatPrice(product.price)}` : formatPrice(product.price)}
             </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
+            {!hasVariants && product.compareAtPrice && product.compareAtPrice > product.price && (
               <span className="text-[11px] text-brand-muted line-through sm:text-xs">
                 {formatPrice(product.compareAtPrice)}
               </span>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              addItem({
-                id: product.id,
-                name: product.name,
-                slug: product.slug,
-                price: product.price,
-                image: product.images[0] || null,
-                stock: product.stock,
-              })
-            }
-            disabled={product.stock <= 0}
-            className="text-xs text-brand-muted transition hover:text-brand-gold disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
-          >
-            افزودن به سبد
-          </button>
+          {hasVariants ? (
+            <Link
+              href={`/products/${product.slug}`}
+              className="text-xs text-brand-muted transition hover:text-brand-gold sm:text-sm"
+            >
+              انتخاب رنگ
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                addItem({
+                  id: product.id,
+                  productId: product.id,
+                  name: product.name,
+                  slug: product.slug,
+                  price: product.price,
+                  image: product.images[0] || null,
+                  stock: product.stock,
+                })
+              }
+              disabled={product.stock <= 0}
+              className="text-xs text-brand-muted transition hover:text-brand-gold disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+            >
+              افزودن به سبد
+            </button>
+          )}
         </div>
       </div>
     </div>
