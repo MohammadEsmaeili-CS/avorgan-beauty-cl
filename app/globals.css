@@ -221,16 +221,34 @@ body {
     transform: translateY(0);
   }
 }
-@keyframes intro-title-in {
+@keyframes intro-letter-in {
   from {
     opacity: 0;
-    letter-spacing: 0.35em;
-    transform: translateY(8px);
+    filter: blur(8px);
+    transform: translateY(22px) scale(0.94);
   }
   to {
     opacity: 1;
-    letter-spacing: 0.12em;
-    transform: translateY(0);
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes intro-progress-run {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes intro-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-30deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
   }
 }
 @keyframes intro-line-grow {
@@ -254,12 +272,22 @@ body {
     transform: scale(1.08);
   }
 }
-.intro-title {
-  font-size: clamp(1.75rem, 5vw, 2.75rem);
-  animation: intro-title-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+.intro-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: intro-letter-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .intro-line {
-  animation: intro-line-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+  width: 9rem;
+  animation: intro-line-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both;
+}
+.intro-ring {
+  animation: intro-ring-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+.intro-progress {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: intro-progress-run 2.6s linear 0.2s forwards;
 }
 .intro-fade-up {
   animation: intro-fade-up 0.8s ease-out 0.05s both;
@@ -271,14 +299,19 @@ body {
   animation: intro-glow-pulse 2.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-title,
+  .intro-letter,
   .intro-line,
+  .intro-ring,
   .intro-fade-up,
   .intro-fade-up-delay,
-  .intro-glow {
+  .intro-glow,
+  .intro-progress {
     animation: none !important;
     opacity: 1 !important;
-    width: 8rem;
+    filter: none !important;
     transform: none !important;
+  }
+  .intro-progress {
+    display: none;
   }
 }
