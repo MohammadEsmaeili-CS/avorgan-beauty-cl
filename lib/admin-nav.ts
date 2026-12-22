@@ -6,6 +6,7 @@ import {
   Ticket,
   Settings,
   LayoutDashboard,
+  Layers,
 } from "lucide-react";
 
 export const ADMIN_NAV = [
@@ -22,6 +23,13 @@ export const ADMIN_NAV = [
     short: "کالا",
     desc: "افزودن، ویرایش، موجودی و تصاویر",
     icon: Package,
+  },
+  {
+    href: "/admin/collections",
+    label: "مجموعه‌ها",
+    short: "مجموعه",
+    desc: "صفحه اختصاصی برای خانواده‌های محصول",
+    icon: Layers,
   },
   {
     href: "/admin/orders",
