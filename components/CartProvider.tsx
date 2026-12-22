@@ -10,7 +10,11 @@ import {
 } from "react";
 
 export interface CartItem {
+  /** کلید یکتا: variantId یا productId */
   id: string;
+  productId: string;
+  variantId?: string | null;
+  variantName?: string | null;
   name: string;
   slug: string;
   price: number;
@@ -33,7 +37,7 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_KEY = "avorgan_cart";
+const CART_KEY = "avorgan_cart_v2";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -63,17 +67,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setItems((prev) => {
         const existing = prev.find((i) => i.id === item.id);
         if (existing) {
-          const newQty = Math.min(
-            existing.quantity + quantity,
-            item.stock
-          );
+          const newQty = Math.min(existing.quantity + quantity, item.stock);
           return prev.map((i) =>
             i.id === item.id ? { ...i, quantity: newQty, stock: item.stock } : i
           );
         }
         return [
           ...prev,
-          { ...item, quantity: Math.min(quantity, item.stock) },
+          { ...item, quantity: Math.min(quantity, Math.max(1, item.stock)) },
         ];
       });
     },
@@ -91,9 +92,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
     setItems((prev) =>
       prev.map((i) =>
-        i.id === id
-          ? { ...i, quantity: Math.min(quantity, i.stock) }
-          : i
+        i.id === id ? { ...i, quantity: Math.min(quantity, i.stock) } : i
       )
     );
   }, []);
