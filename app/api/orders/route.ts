@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/customer-auth";
+import { incrementCouponUse, validateCoupon } from "@/lib/coupons";
 import { z } from "zod";
 
 const orderSchema = z.object({
@@ -14,6 +15,7 @@ const orderSchema = z.object({
   postalCode: z.string().optional(),
   notes: z.string().optional(),
   shippingCost: z.number().int().min(0).default(0),
+  couponCode: z.string().optional(),
   items: z
     .array(
       z.object({
@@ -82,8 +84,19 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    let discount = 0;
+    let couponCode: string | null = null;
+    if (data.couponCode?.trim()) {
+      const couponResult = await validateCoupon(data.couponCode, subtotal);
+      if (!couponResult.ok) {
+        return NextResponse.json({ error: couponResult.error }, { status: 400 });
+      }
+      discount = couponResult.discount;
+      couponCode = couponResult.code;
+    }
+
     const shippingCost = data.shippingCost;
-    const total = subtotal + shippingCost;
+    const total = Math.max(0, subtotal + shippingCost - discount);
     const orderNumber = generateOrderNumber();
 
     const order = await prisma.$transaction(async (tx) => {
@@ -116,8 +129,9 @@ export async function POST(req: NextRequest) {
           shippingPostal: data.postalCode || null,
           subtotal,
           shippingCost,
-          discount: 0,
+          discount,
           total,
+          couponCode,
           notes: data.notes || null,
           items: {
             create: orderItemsData,
@@ -128,6 +142,10 @@ export async function POST(req: NextRequest) {
         },
       });
     });
+
+    if (couponCode) {
+      await incrementCouponUse(couponCode);
+    }
 
     return NextResponse.json({
       success: true,
@@ -142,7 +160,10 @@ export async function POST(req: NextRequest) {
     console.error("Create order error:", error);
     if (error?.message === "STOCK_ERROR") {
       return NextResponse.json(
-        { error: "موجودی یکی از محصولات در لحظه ثبت کافی نبود. لطفاً دوباره تلاش کنید." },
+        {
+          error:
+            "موجودی یکی از محصولات در لحظه ثبت کافی نبود. لطفاً دوباره تلاش کنید.",
+        },
         { status: 409 }
       );
     }
