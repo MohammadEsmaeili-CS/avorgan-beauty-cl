@@ -13,12 +13,20 @@ export default async function NewProductPage() {
   }
 
   let categories: { id: string; name: string }[] = [];
+  let collections: { id: string; name: string }[] = [];
   try {
-    categories = await prisma.category.findMany({
-      where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-      select: { id: true, name: true },
-    });
+    [categories, collections] = await Promise.all([
+      prisma.category.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, name: true },
+      }),
+      prisma.productCollection.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, name: true },
+      }),
+    ]);
   } catch {
     // ignore
   }
@@ -33,7 +41,7 @@ export default async function NewProductPage() {
         <span className="text-[#F5F0EB]">محصول جدید</span>
       </div>
       <h1 className="mb-8 text-2xl font-bold text-[#F5F0EB]">افزودن محصول</h1>
-      <ProductForm categories={categories} />
+      <ProductForm categories={categories} collections={collections} />
     </div>
   );
 }
