@@ -76,6 +76,22 @@ model Category {
   products    Product[]
 }
 
+/** مجموعه اختصاصی — صفحه جدا برای خانواده‌های محصول (مثل همه رنگ‌های پودر دیپ) */
+model ProductCollection {
+  id          String    @id @default(cuid())
+  name        String
+  nameEn      String?
+  slug        String    @unique
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products    Product[]
+}
+
 model Product {
   id              String   @id @default(cuid())
   name            String
@@ -93,6 +109,8 @@ model Product {
   isFeatured      Boolean  @default(false)
   categoryId      String?
   category        Category? @relation(fields: [categoryId], references: [id])
+  collectionId    String?
+  collection      ProductCollection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
   sortOrder       Int      @default(0)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
