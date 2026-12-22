@@ -7,6 +7,13 @@ import ProductCard from "@/components/ProductCard";
 import { ProductReviews } from "@/components/ProductReviews";
 import { ProductGallery } from "@/components/ProductGallery";
 import { TrustStrip } from "@/components/TrustStrip";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  buildPageMetadata,
+  productJsonLd,
+  breadcrumbJsonLd,
+  absoluteUrl,
+} from "@/lib/seo";
 import { ArrowRight, Check, Package } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +26,10 @@ async function getProduct(slug: string) {
       where: { slug, isActive: true },
       include: {
         category: { select: { name: true, slug: true } },
+        reviews: {
+          where: { isApproved: true },
+          select: { rating: true },
+        },
       },
     });
   } catch {
@@ -50,11 +61,20 @@ async function getRelated(categoryId: string | null | undefined, excludeId: stri
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return { title: "محصول یافت نشد" };
-  return {
+  if (!product) return { title: "محصول یافت نشد", robots: { index: false } };
+
+  const desc =
+    product.shortDesc ||
+    product.description?.slice(0, 160) ||
+    product.name;
+  const image = product.images?.[0] || null;
+
+  return buildPageMetadata({
     title: product.name,
-    description: product.description?.slice(0, 160),
-  };
+    description: desc,
+    path: `/products/${product.slug}`,
+    image,
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -66,8 +86,43 @@ export default async function ProductPage({ params }: Props) {
   const discount = getDiscountPercent(product.price, product.compareAtPrice);
   const mainImage = product.images?.[0] || "/images/placeholder-product.jpg";
 
+  const ratingCount = product.reviews?.length || 0;
+  const ratingAverage =
+    ratingCount > 0
+      ? product.reviews.reduce((s, r) => s + r.rating, 0) / ratingCount
+      : undefined;
+
+  const crumbs = [
+    { name: "خانه", path: "/" },
+    { name: "محصولات", path: "/products" },
+  ];
+  if (product.category) {
+    crumbs.push({
+      name: product.category.name,
+      path: `/products?category=${product.category.slug}`,
+    });
+  }
+  crumbs.push({ name: product.name, path: `/products/${product.slug}` });
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <JsonLd
+        data={productJsonLd({
+          name: product.name,
+          description: product.description,
+          slug: product.slug,
+          price: product.price,
+          images: product.images,
+          stock: product.stock,
+          sku: product.sku,
+          ratingAverage: ratingAverage
+            ? Math.round(ratingAverage * 10) / 10
+            : undefined,
+          ratingCount: ratingCount || undefined,
+        })}
+      />
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
+
       <nav className="mb-8 flex items-center gap-2 text-sm text-[#8A8279]">
         <Link href="/" className="hover:text-[#D4AF7A]">
           خانه
