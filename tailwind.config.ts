@@ -10,14 +10,14 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          bg: "#0F0D0C",
-          "bg-soft": "#1A1715",
-          gold: "#D4AF7A",
-          "gold-light": "#E8D5B5",
-          cream: "#F5EDE0",
-          text: "#F8F5F0",
-          muted: "#A89F94",
-          border: "#2A2522",
+          bg: "#120E10",
+          "bg-soft": "#1C171A",
+          gold: "#C9A08B",
+          "gold-light": "#E8C9B5",
+          cream: "#F7EFE9",
+          text: "#F9F5F2",
+          muted: "#B5A59A",
+          border: "#2E2629",
         },
       },
       fontFamily: {
@@ -25,7 +25,7 @@ const config: Config = {
         display: ["var(--font-cormorant)", "serif"],
       },
       backgroundImage: {
-        "gold-gradient": "linear-gradient(135deg, #D4AF7A 0%, #E8D5B5 50%, #D4AF7A 100%)",
+        "gold-gradient": "linear-gradient(135deg, #C9A08B 0%, #E8C9B5 50%, #C9A08B 100%)",
       },
     },
   },

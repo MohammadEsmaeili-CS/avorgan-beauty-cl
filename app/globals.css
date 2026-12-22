@@ -1,21 +1,21 @@
 @import "tailwindcss";
 @theme {
-  --color-brand-bg: #0F0D0C;
-  --color-brand-bg-soft: #1A1715;
-  --color-brand-gold: #D4AF7A;
-  --color-brand-gold-light: #E8D5B5;
-  --color-brand-cream: #F5EDE0;
-  --color-brand-text: #F8F5F0;
-  --color-brand-muted: #A89F94;
-  --color-brand-border: #2A2522;
+  --color-brand-bg: #120E10;
+  --color-brand-bg-soft: #1C171A;
+  --color-brand-gold: #C9A08B;
+  --color-brand-gold-light: #E8C9B5;
+  --color-brand-cream: #F7EFE9;
+  --color-brand-text: #F9F5F2;
+  --color-brand-muted: #B5A59A;
+  --color-brand-border: #2E2629;
   --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
   --font-display: var(--font-cormorant), serif;
-  --background-image-gold-gradient: linear-gradient(135deg, #D4AF7A 0%, #E8D5B5 50%, #D4AF7A 100%);
+  --background-image-gold-gradient: linear-gradient(135deg, #C9A08B 0%, #E8C9B5 50%, #C9A08B 100%);
 }
 
 :root {
-  --background: #0F0D0C;
-  --foreground: #F8F5F0;
+  --background: #120E10;
+  --foreground: #F9F5F2;
 }
 
 html {
@@ -32,16 +32,16 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #1A1715;
+  background: #1C171A;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D4AF7A88;
+  background: #C9A08B88;
   border-radius: 4px;
 }
 
 ::selection {
-  background: #D4AF7A;
-  color: #0F0D0C;
+  background: #C9A08B;
+  color: #120E10;
 }
 
 @layer components {
@@ -50,7 +50,7 @@ body {
            bg-brand-gold text-brand-bg font-medium rounded-full
            hover:bg-brand-gold-light transition-all duration-300
            disabled:opacity-50 disabled:cursor-not-allowed
-           shadow-[0_0_24px_-6px_rgba(212,175,122,0.45)];
+           shadow-[0_0_24px_-6px_rgba(201,160,139,0.45)];
   }
 
   .btn-outline {
@@ -64,7 +64,7 @@ body {
   }
 
   .gold-line {
-    @apply h-px bg-gradient-to-l from-transparent via-[#D4AF7A]/70 to-transparent;
+    @apply h-px bg-gradient-to-l from-transparent via-[#C9A08B]/70 to-transparent;
   }
 }
 
@@ -171,11 +171,11 @@ body {
 .lux-gold-text {
   background: linear-gradient(
     110deg,
-    #b8925a 0%,
-    #f5e6c8 30%,
-    #d4af7a 50%,
-    #f0dcc0 70%,
-    #b8925a 100%
+    #a87f6a 0%,
+    #f0dcc8 30%,
+    #c9a08b 50%,
+    #e8c9b5 70%,
+    #a87f6a 100%
   );
   background-size: 220% auto;
   -webkit-background-clip: text;
@@ -203,7 +203,7 @@ body {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-    color: #d4af7a;
+    color: #c9a08b;
     background: none;
     -webkit-background-clip: unset;
     background-clip: unset;
