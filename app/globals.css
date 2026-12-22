@@ -1,6 +1,4 @@
 @import "tailwindcss";
-
-/* ─── Default = Dark Rose Gold Soft ─── */
 @theme {
   --color-brand-bg: #120E10;
   --color-brand-bg-soft: #1C171A;
@@ -18,32 +16,6 @@
 :root {
   --background: #120E10;
   --foreground: #F9F5F2;
-  --scrollbar-track: #1C171A;
-  --scrollbar-thumb: #C9A08B88;
-  --selection-bg: #C9A08B;
-  --selection-fg: #120E10;
-  --btn-shadow: 0 0 24px -6px rgba(201, 160, 139, 0.45);
-}
-
-/* ─── Light Rose Gold ─── */
-html.light {
-  --color-brand-bg: #FDF9F6;
-  --color-brand-bg-soft: #F5EDE6;
-  --color-brand-gold: #B0896E;
-  --color-brand-gold-light: #C9A08B;
-  --color-brand-cream: #FFFFFF;
-  --color-brand-text: #2A221F;
-  --color-brand-muted: #7A6B63;
-  --color-brand-border: #E8DFD6;
-  --background-image-gold-gradient: linear-gradient(135deg, #B0896E 0%, #C9A08B 50%, #B0896E 100%);
-
-  --background: #FDF9F6;
-  --foreground: #2A221F;
-  --scrollbar-track: #F0E8E0;
-  --scrollbar-thumb: #B0896E99;
-  --selection-bg: #B0896E;
-  --selection-fg: #FDF9F6;
-  --btn-shadow: 0 0 20px -6px rgba(176, 137, 110, 0.35);
 }
 
 html {
@@ -54,23 +26,22 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-vazirmatn), system-ui, sans-serif;
-  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
+  background: #1C171A;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
+  background: #C9A08B88;
   border-radius: 4px;
 }
 
 ::selection {
-  background: var(--selection-bg);
-  color: var(--selection-fg);
+  background: #C9A08B;
+  color: #120E10;
 }
 
 @layer components {
@@ -78,8 +49,8 @@ body {
     @apply inline-flex items-center justify-center gap-2 px-7 py-3.5
            bg-brand-gold text-brand-bg font-medium rounded-full
            hover:bg-brand-gold-light transition-all duration-300
-           disabled:opacity-50 disabled:cursor-not-allowed;
-    box-shadow: var(--btn-shadow);
+           disabled:opacity-50 disabled:cursor-not-allowed
+           shadow-[0_0_24px_-6px_rgba(201,160,139,0.45)];
   }
 
   .btn-outline {
@@ -93,7 +64,7 @@ body {
   }
 
   .gold-line {
-    @apply h-px bg-gradient-to-l from-transparent via-brand-gold/70 to-transparent;
+    @apply h-px bg-gradient-to-l from-transparent via-[#C9A08B]/70 to-transparent;
   }
 }
 
@@ -213,20 +184,6 @@ body {
   animation: lux-shimmer 6s linear infinite;
 }
 
-html.light .lux-gold-text {
-  background: linear-gradient(
-    110deg,
-    #8f6b52 0%,
-    #d4af9a 30%,
-    #b0896e 50%,
-    #c9a08b 70%,
-    #8f6b52 100%
-  );
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reveal-base,
   .reveal-in {
@@ -246,7 +203,7 @@ html.light .lux-gold-text {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-    color: var(--color-brand-gold);
+    color: #c9a08b;
     background: none;
     -webkit-background-clip: unset;
     background-clip: unset;

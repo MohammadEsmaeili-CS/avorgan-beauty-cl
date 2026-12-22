@@ -6,7 +6,6 @@ import { ShoppingBag, User } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useAuth } from "./AuthProvider";
 import { SearchBox } from "./SearchBox";
-import { ThemeToggle } from "./ThemeToggle";
 
 export default function Header() {
   const { totalItems, setIsOpen } = useCart();
@@ -38,8 +37,6 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-4">
-          <ThemeToggle />
-
           <Suspense fallback={null}>
             <SearchBox compact />
           </Suspense>

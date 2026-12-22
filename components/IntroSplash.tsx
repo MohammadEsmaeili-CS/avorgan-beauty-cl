@@ -38,7 +38,6 @@ export function IntroSplash() {
       }`}
       aria-hidden={phase === "exit"}
     >
-      {/* Soft gold glow behind logo */}
       <div
         className="pointer-events-none absolute h-48 w-48 rounded-full bg-brand-gold/10 blur-3xl intro-glow"
         aria-hidden
@@ -54,7 +53,6 @@ export function IntroSplash() {
           <span className="text-brand-text/90"> Beauty</span>
         </h1>
 
-        {/* Animated underline */}
         <div className="intro-line mt-5 h-px w-0 bg-gradient-to-l from-transparent via-brand-gold to-transparent" />
 
         <p className="intro-fade-up-delay mt-6 text-sm text-brand-muted">
