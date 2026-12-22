@@ -39,12 +39,6 @@ async function getProducts(categorySlug?: string, q?: string) {
         stock: true,
         isFeatured: true,
         category: { select: { name: true, slug: true } },
-        variants: {
-          where: { isActive: true },
-          orderBy: { sortOrder: "asc" },
-          select: { id: true, colorHex: true },
-          take: 12,
-        },
       },
     });
   } catch {
