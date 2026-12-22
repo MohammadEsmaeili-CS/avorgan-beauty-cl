@@ -26,7 +26,6 @@ export function AddToCartButton({ product }: Props) {
     addItem(
       {
         id: product.id,
-        productId: product.id,
         name: product.name,
         slug: product.slug,
         price: product.price,
