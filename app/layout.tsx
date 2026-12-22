@@ -3,6 +3,7 @@ import { Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { ShopShell } from "@/components/ShopShell";
 import { JsonLd } from "@/components/JsonLd";
 import {
@@ -77,15 +78,25 @@ export default async function RootLayout({
   const contact = await getSiteContact();
 
   return (
-    <html lang="fa" dir="rtl" className={vazirmatn.variable}>
-      <body className="min-h-screen bg-[#0F0D0C] text-[#F5F0EB] antialiased">
+    <html lang="fa" dir="rtl" className={vazirmatn.variable} suppressHydrationWarning>
+      <head>
+        {/* Prevent FOUC: apply saved theme before first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('avorgan_theme');if(t==='light')document.documentElement.classList.add('light');}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-brand-bg text-brand-text antialiased">
         <JsonLd data={organizationJsonLd({ phone: contact.phone, email: contact.email })} />
         <JsonLd data={websiteJsonLd()} />
-        <AuthProvider>
-          <CartProvider>
-            <ShopShell>{children}</ShopShell>
-          </CartProvider>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <CartProvider>
+              <ShopShell>{children}</ShopShell>
+            </CartProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
