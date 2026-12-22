@@ -18,10 +18,16 @@ export default async function EditProductPage({ params }: Props) {
 
   let product = null;
   let categories: { id: string; name: string }[] = [];
+  let collections: { id: string; name: string }[] = [];
   try {
-    [product, categories] = await Promise.all([
+    [product, categories, collections] = await Promise.all([
       prisma.product.findUnique({ where: { id } }),
       prisma.category.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, name: true },
+      }),
+      prisma.productCollection.findMany({
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },
         select: { id: true, name: true },
@@ -40,11 +46,12 @@ export default async function EditProductPage({ params }: Props) {
           محصولات
         </Link>
         <ArrowRight className="h-3.5 w-3.5" />
-        <span className="text-[#F5F0EB] line-clamp-1">{product.name}</span>
+        <span className="line-clamp-1 text-[#F5F0EB]">{product.name}</span>
       </div>
       <h1 className="mb-8 text-2xl font-bold text-[#F5F0EB]">ویرایش محصول</h1>
       <ProductForm
         categories={categories}
+        collections={collections}
         initial={{
           id: product.id,
           name: product.name,
@@ -57,6 +64,7 @@ export default async function EditProductPage({ params }: Props) {
           isActive: product.isActive,
           isFeatured: product.isFeatured,
           categoryId: product.categoryId,
+          collectionId: product.collectionId,
           images: product.images,
         }}
       />

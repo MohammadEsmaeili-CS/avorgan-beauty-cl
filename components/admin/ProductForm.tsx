@@ -2,12 +2,14 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Upload, X, ImagePlus } from "lucide-react";
+import { Loader2, X, ImagePlus } from "lucide-react";
 
 type Category = { id: string; name: string };
+type Collection = { id: string; name: string };
 
 type ProductFormProps = {
   categories: Category[];
+  collections?: Collection[];
   initial?: {
     id?: string;
     name: string;
@@ -20,11 +22,12 @@ type ProductFormProps = {
     isActive: boolean;
     isFeatured: boolean;
     categoryId: string | null;
+    collectionId?: string | null;
     images: string[];
   };
 };
 
-export function ProductForm({ categories, initial }: ProductFormProps) {
+export function ProductForm({ categories, collections = [], initial }: ProductFormProps) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const isEdit = !!initial?.id;
@@ -43,6 +46,7 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
     isActive: initial?.isActive ?? true,
     isFeatured: initial?.isFeatured ?? false,
     categoryId: initial?.categoryId || "",
+    collectionId: initial?.collectionId || "",
   });
 
   const [images, setImages] = useState<string[]>(initial?.images || []);
@@ -117,6 +121,7 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
       isActive: form.isActive,
       isFeatured: form.isFeatured,
       categoryId: form.categoryId || null,
+      collectionId: form.collectionId || null,
       images,
     };
 
@@ -173,9 +178,7 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="mb-1.5 block text-sm text-[#8A8279]">
-            قیمت (تومان) *
-          </label>
+          <label className="mb-1.5 block text-sm text-[#8A8279]">قیمت (تومان) *</label>
           <input
             name="price"
             required
@@ -188,9 +191,7 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm text-[#8A8279]">
-            قیمت قبل تخفیف
-          </label>
+          <label className="mb-1.5 block text-sm text-[#8A8279]">قیمت قبل تخفیف</label>
           <input
             name="compareAtPrice"
             type="number"
@@ -248,6 +249,28 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
 
       <div>
         <label className="mb-1.5 block text-sm text-[#8A8279]">
+          مجموعه اختصاصی (صفحه جدا)
+        </label>
+        <select
+          name="collectionId"
+          value={form.collectionId}
+          onChange={handleChange}
+          className={inputClass}
+        >
+          <option value="">بدون مجموعه</option>
+          {collections.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-[#8A8279]">
+          اگر این محصول جزو یک خانواده است (مثل رنگ‌های دیپ)، مجموعه را انتخاب کنید.
+        </p>
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-sm text-[#8A8279]">
           ویژگی‌ها (هر خط یک مورد)
         </label>
         <textarea
@@ -260,7 +283,6 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
         />
       </div>
 
-      {/* Images */}
       <div>
         <label className="mb-2 block text-sm text-[#8A8279]">تصاویر محصول</label>
 
@@ -272,16 +294,11 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
                 className="group relative aspect-square overflow-hidden rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={url}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
+                <img src={url} alt="" className="h-full w-full object-cover" />
                 <button
                   type="button"
                   onClick={() => removeImage(url)}
                   className="absolute top-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition group-hover:opacity-100"
-                  title="حذف"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -314,14 +331,9 @@ export function ProductForm({ categories, initial }: ProductFormProps) {
             <>
               <ImagePlus className="h-5 w-5" />
               انتخاب و آپلود تصویر از دستگاه
-              <span className="text-xs opacity-70">(JPG / PNG / WebP — حداکثر ۵MB)</span>
             </>
           )}
         </button>
-
-        <p className="mt-2 text-xs text-[#8A8279]">
-          می‌توانید چند تصویر انتخاب کنید. تصویر اول به‌عنوان تصویر اصلی نمایش داده می‌شود.
-        </p>
       </div>
 
       <div className="flex flex-wrap gap-6">

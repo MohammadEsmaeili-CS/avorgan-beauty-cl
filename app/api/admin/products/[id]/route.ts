@@ -12,7 +12,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
   try {
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { category: true },
+      include: { category: true, collection: true },
     });
     if (!product) {
       return NextResponse.json({ error: "یافت نشد" }, { status: 404 });
@@ -42,6 +42,7 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
       isActive,
       isFeatured,
       categoryId,
+      collectionId,
       images,
     } = body;
 
@@ -66,6 +67,9 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
         ...(isActive !== undefined && { isActive: !!isActive }),
         ...(isFeatured !== undefined && { isFeatured: !!isFeatured }),
         ...(categoryId !== undefined && { categoryId: categoryId || null }),
+        ...(collectionId !== undefined && {
+          collectionId: collectionId || null,
+        }),
         ...(images !== undefined && {
           images: Array.isArray(images) ? images.filter(Boolean) : [],
         }),

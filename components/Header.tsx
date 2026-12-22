@@ -24,15 +24,15 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm text-brand-muted md:flex">
+        <nav className="hidden items-center gap-6 text-sm text-brand-muted md:flex">
           <Link href="/kit" className="text-brand-gold transition hover:opacity-90">
             کیت شخصی
           </Link>
-          <Link href="/products?category=dip-colors" className="transition hover:text-brand-gold">
-            رنگ‌ها
+          <Link href="/collections" className="transition hover:text-brand-gold">
+            مجموعه‌ها
           </Link>
           <Link href="/products" className="transition hover:text-brand-gold">
-            همه محصولات
+            محصولات
           </Link>
           <Link href="/contact" className="transition hover:text-brand-gold">
             تماس

@@ -3,13 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 function slugify(text: string): string {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/[\s_]+/g, "-")
-    .replace(/[^\u0600-\u06FFa-z0-9-]/gi, "")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "") || `product-${Date.now()}`;
+  return (
+    text
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_]+/g, "-")
+      .replace(/[^\u0600-\u06FFa-z0-9-]/gi, "")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "") || `product-${Date.now()}`
+  );
 }
 
 export async function GET() {
@@ -20,7 +22,10 @@ export async function GET() {
   try {
     const products = await prisma.product.findMany({
       orderBy: { createdAt: "desc" },
-      include: { category: { select: { name: true, slug: true } } },
+      include: {
+        category: { select: { name: true, slug: true } },
+        collection: { select: { name: true, slug: true } },
+      },
     });
     return NextResponse.json({ products });
   } catch (e) {
@@ -47,6 +52,7 @@ export async function POST(req: NextRequest) {
       isActive,
       isFeatured,
       categoryId,
+      collectionId,
       images,
     } = body;
 
@@ -78,6 +84,7 @@ export async function POST(req: NextRequest) {
         isActive: isActive !== false,
         isFeatured: !!isFeatured,
         categoryId: categoryId || null,
+        collectionId: collectionId || null,
         images: Array.isArray(images) ? images.filter(Boolean) : [],
       },
     });
