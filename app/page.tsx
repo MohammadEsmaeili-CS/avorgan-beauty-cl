@@ -65,19 +65,40 @@ export default async function HomePage() {
             </p>
 
             <div className="lux-reveal lux-reveal-d3 mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Link href="/products" className="btn-primary w-full sm:w-auto">
-                کشف مجموعه
+              <Link href="/kit" className="btn-primary w-full sm:w-auto">
+                ساخت کیت شخصی
               </Link>
-              <Link href="/#ritual" className="btn-outline w-full sm:w-auto">
-                آیین مانیکور
+              <Link href="/products?category=dip-colors" className="btn-outline w-full sm:w-auto">
+                مشاهده رنگ‌ها
               </Link>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Kit highlight */}
       <Reveal>
-        <section className="relative border-y border-[#D4AF7A]/12 bg-[#1A1715]/40 py-10 backdrop-blur-sm">
+        <section className="relative border-y border-[#D4AF7A]/12 bg-[#1A1715]/50 py-12 backdrop-blur-sm">
+          <div className="container-custom max-w-3xl text-center">
+            <p className="mb-2 text-[11px] tracking-[0.3em] text-[#D4AF7A] uppercase">
+              Starter Kit
+            </p>
+            <h2 className="text-2xl font-light text-[#F5F0EB] sm:text-3xl">
+              کیت شخصی‌ات را بساز
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#A89F94] sm:text-base">
+              کیت پایه (بیس + تاپ‌کات + ریمور) را بگیر و دقیقاً ۴ رنگ پودر انتخاب کن.
+              همه‌چیز برای شروع مانیکور حرفه‌ای در یک پکیج.
+            </p>
+            <Link href="/kit" className="btn-primary mt-8 inline-flex">
+              شروع ساخت کیت
+            </Link>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="relative py-10">
           <div className="container-custom grid grid-cols-2 gap-8 text-center md:grid-cols-4 md:gap-6">
             {[
               { v: "۳ هفته", l: "ماندگاری" },
@@ -125,9 +146,12 @@ export default async function HomePage() {
           )}
 
           <Reveal>
-            <div className="mt-12 text-center md:mt-16">
+            <div className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-16">
+              <Link href="/products?category=dip-colors" className="btn-outline">
+                همه رنگ‌های پودر
+              </Link>
               <Link href="/products" className="btn-outline">
-                مشاهده همه محصولات
+                همه محصولات
               </Link>
             </div>
           </Reveal>
@@ -183,10 +207,10 @@ export default async function HomePage() {
                 زیبایی حرفه‌ای، از خانه شروع می‌شود
               </h2>
               <p className="relative mx-auto mt-3 max-w-md text-sm text-[#8A8279] sm:text-base">
-                مجموعه کامل سیستم دیپ پودر را همین حالا ببینید.
+                کیت شخصی یا رنگ‌های تکی — هر طور که می‌خواهی شروع کن.
               </p>
-              <Link href="/products" className="btn-primary relative mt-8 inline-flex">
-                ورود به فروشگاه
+              <Link href="/kit" className="btn-primary relative mt-8 inline-flex">
+                ساخت کیت شخصی
               </Link>
             </div>
           </Reveal>
