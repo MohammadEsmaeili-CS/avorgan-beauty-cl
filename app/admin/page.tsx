@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Package, ShoppingBag, LogOut, Settings, Users } from "lucide-react";
+import { Loader2, LogOut, ArrowLeft } from "lucide-react";
+import { ADMIN_NAV } from "@/lib/admin-nav";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -64,18 +65,22 @@ export default function AdminPage() {
 
   if (!authed) {
     return (
-      <div className="mx-auto max-w-sm py-12 sm:py-16">
-        <h1 className="mb-6 text-center text-2xl font-bold text-[#D4AF7A]">
-          ورود به پنل مدیریت
-        </h1>
-        <form onSubmit={handleLogin} className="space-y-4">
+      <div className="mx-auto max-w-sm py-12 sm:py-20">
+        <div className="mb-8 text-center">
+          <p className="text-xs tracking-[0.25em] text-[#D4AF7A] uppercase">Avorgan</p>
+          <h1 className="mt-2 text-2xl font-light text-[#F5F0EB]">ورود به پنل</h1>
+        </div>
+        <form
+          onSubmit={handleLogin}
+          className="space-y-4 rounded-3xl border border-[#D4AF7A]/15 bg-[#141210] p-6 sm:p-8"
+        >
           <div>
             <label className="mb-1.5 block text-sm text-[#8A8279]">رمز عبور ادمین</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-[#D4AF7A]/20 bg-[#1A1715] px-4 py-3.5 text-base text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50"
+              className="w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3.5 text-base text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50"
               placeholder="رمز عبور"
               autoFocus
             />
@@ -89,69 +94,51 @@ export default function AdminPage() {
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "ورود"}
           </button>
         </form>
-        <p className="mt-4 text-center text-xs text-[#8A8279]">
-          رمز از متغیر ADMIN_PASSWORD در فایل .env خوانده می‌شود
-        </p>
       </div>
     );
   }
 
-  const cards = [
-    {
-      href: "/admin/products",
-      title: "محصولات",
-      desc: "افزودن، ویرایش، موجودی و تصاویر",
-      icon: Package,
-    },
-    {
-      href: "/admin/orders",
-      title: "سفارش‌ها",
-      desc: "جزئیات، آدرس و تغییر وضعیت",
-      icon: ShoppingBag,
-    },
-    {
-      href: "/admin/users",
-      title: "مشتریان",
-      desc: "اعضا، موبایل و تعداد خرید",
-      icon: Users,
-    },
-    {
-      href: "/admin/settings",
-      title: "تنظیمات تماس",
-      desc: "تلفن، واتساپ، ایمیل و آدرس سایت",
-      icon: Settings,
-    },
-  ];
+  // همه بخش‌ها به‌جز خود داشبورد
+  const cards = ADMIN_NAV.filter((i) => i.href !== "/admin");
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-[#F5F0EB] sm:text-2xl">داشبورد</h1>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs tracking-wide text-[#D4AF7A]">مدیریت فروشگاه</p>
+          <h1 className="mt-1 text-2xl font-light text-[#F5F0EB] sm:text-3xl">داشبورد</h1>
+        </div>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 text-sm text-[#8A8279] hover:text-red-400"
+          className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-[#8A8279] transition hover:border-red-400/30 hover:text-red-400"
         >
           <LogOut className="h-4 w-4" />
           خروج
         </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-        {cards.map((c) => (
-          <Link
-            key={c.href}
-            href={c.href}
-            className="flex items-center gap-4 rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]/50 p-5 transition hover:border-[#D4AF7A]/40 sm:p-6"
-          >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D4AF7A]/15">
-              <c.icon className="h-6 w-6 text-[#D4AF7A]" />
-            </div>
-            <div className="min-w-0">
-              <p className="font-semibold text-[#F5F0EB]">{c.title}</p>
-              <p className="text-sm text-[#8A8279]">{c.desc}</p>
-            </div>
-          </Link>
-        ))}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+        {cards.map((c) => {
+          const Icon = c.icon;
+          return (
+            <Link
+              key={c.href}
+              href={c.href}
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#D4AF7A]/12 bg-gradient-to-br from-[#1A1715] to-[#12100E] p-4 transition duration-300 hover:border-[#D4AF7A]/35 hover:shadow-[0_0_40px_-12px_rgba(212,175,122,0.25)] sm:p-6"
+            >
+              <div className="mb-4 flex items-start justify-between gap-2">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D4AF7A]/12 transition group-hover:bg-[#D4AF7A]/20 sm:h-12 sm:w-12">
+                  <Icon className="h-5 w-5 text-[#D4AF7A] sm:h-6 sm:w-6" strokeWidth={1.5} />
+                </div>
+                <ArrowLeft className="h-4 w-4 text-[#6B645C] opacity-0 transition group-hover:opacity-100" />
+              </div>
+              <p className="text-sm font-medium text-[#F5F0EB] sm:text-base">{c.label}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#8A8279] sm:text-xs">
+                {c.desc}
+              </p>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

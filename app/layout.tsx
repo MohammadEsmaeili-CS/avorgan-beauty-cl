@@ -3,9 +3,7 @@ import { Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { AuthProvider } from "@/components/AuthProvider";
-import Header from "@/components/Header";
-import { CartDrawer } from "@/components/CartDrawer";
-import { IntroSplash } from "@/components/IntroSplash";
+import { ShopShell } from "@/components/ShopShell";
 import { JsonLd } from "@/components/JsonLd";
 import {
   getSeoSettings,
@@ -85,10 +83,7 @@ export default async function RootLayout({
         <JsonLd data={websiteJsonLd()} />
         <AuthProvider>
           <CartProvider>
-            <IntroSplash />
-            <Header />
-            <main className="pt-16">{children}</main>
-            <CartDrawer />
+            <ShopShell>{children}</ShopShell>
           </CartProvider>
         </AuthProvider>
       </body>
