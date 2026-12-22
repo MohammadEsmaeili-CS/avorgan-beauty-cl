@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { ShoppingBag, User } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useAuth } from "./AuthProvider";
+import { SearchBox } from "./SearchBox";
 
 export default function Header() {
   const { totalItems, setIsOpen } = useCart();
@@ -35,6 +37,10 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-4">
+          <Suspense fallback={null}>
+            <SearchBox compact />
+          </Suspense>
+
           <Link
             href={loggedIn ? "/account" : "/login"}
             className="flex items-center gap-1 text-sm text-brand-muted hover:text-brand-gold transition"
