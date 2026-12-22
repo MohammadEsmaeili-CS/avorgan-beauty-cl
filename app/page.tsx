@@ -4,7 +4,8 @@ import ProductCard from "@/components/ProductCard";
 import Footer from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 
-export const dynamic = "force-dynamic";
+/** کش ۶۰ ثانیه — صفحه اول سریع‌تر لود می‌شود */
+export const revalidate = 60;
 
 async function getFeatured() {
   try {
@@ -43,7 +44,6 @@ export default async function HomePage() {
         aria-hidden
       />
 
-      {/* Hero — انیمیشن هنگام لود */}
       <section className="relative pb-16 pt-10 md:pb-24 md:pt-16">
         <div className="container-custom">
           <div className="mx-auto max-w-3xl text-center">
@@ -76,7 +76,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Stats */}
       <Reveal>
         <section className="relative border-y border-[#D4AF7A]/12 bg-[#1A1715]/40 py-10 backdrop-blur-sm">
           <div className="container-custom grid grid-cols-2 gap-8 text-center md:grid-cols-4 md:gap-6">
@@ -97,7 +96,6 @@ export default async function HomePage() {
         </section>
       </Reveal>
 
-      {/* Products */}
       <section id="products" className="relative py-16 md:py-24">
         <div className="container-custom">
           <Reveal>
@@ -116,7 +114,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
               {products.map((p, i) => (
                 <Reveal key={p.id} delay={i * 80}>
-                  <ProductCard product={p} />
+                  <ProductCard product={p} priority={i < 2} />
                 </Reveal>
               ))}
             </div>
@@ -136,7 +134,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Ritual */}
       <section id="ritual" className="relative border-t border-[#D4AF7A]/10 py-16 md:py-24">
         <div className="container-custom max-w-3xl text-center">
           <Reveal>
@@ -174,7 +171,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="relative py-14 md:py-20">
         <div className="container-custom">
           <Reveal>

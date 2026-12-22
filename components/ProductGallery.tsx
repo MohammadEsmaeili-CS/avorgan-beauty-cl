@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 export function ProductGallery({
   images,
@@ -17,11 +18,14 @@ export function ProductGallery({
   return (
     <div>
       <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
+          key={list[active]}
           src={list[active]}
           alt={name}
-          className="h-full w-full object-cover transition-opacity duration-300"
+          fill
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover"
+          priority
         />
         {discount ? (
           <span className="absolute top-4 right-4 rounded-full bg-[#D4AF7A] px-3 py-1.5 text-sm font-bold text-[#0F0D0C]">
@@ -42,8 +46,14 @@ export function ProductGallery({
                   : "border-[#D4AF7A]/15 opacity-70 hover:opacity-100"
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="h-full w-full object-cover" />
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="64px"
+                className="object-cover"
+                loading="lazy"
+              />
             </button>
           ))}
         </div>

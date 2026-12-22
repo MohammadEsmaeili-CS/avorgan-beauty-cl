@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import Header from "@/components/Header";
-import { CartDrawer } from "@/components/CartDrawer";
-import { IntroSplash } from "@/components/IntroSplash";
 import { JsonLd } from "@/components/JsonLd";
 import {
   getSeoSettings,
@@ -16,10 +15,21 @@ import {
 } from "@/lib/seo";
 import { getSiteContact } from "@/lib/settings";
 
+const CartDrawer = dynamic(
+  () => import("@/components/CartDrawer").then((m) => m.CartDrawer),
+  { ssr: false }
+);
+
+const IntroSplash = dynamic(
+  () => import("@/components/IntroSplash").then((m) => m.IntroSplash),
+  { ssr: false }
+);
+
 const vazirmatn = Vazirmatn({
   subsets: ["arabic"],
   variable: "--font-vazirmatn",
   display: "swap",
+  preload: true,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,11 +77,6 @@ export async function generateMetadata(): Promise<Metadata> {
         "max-video-preview": -1,
       },
     },
-    verification: {
-      // بعداً از پنل گوگل/بینگ پر کنید:
-      // google: "...",
-      // yandex: "...",
-    },
   };
 }
 
@@ -84,6 +89,9 @@ export default async function RootLayout({
 
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
+      <head>
+        <link rel="dns-prefetch" href={getSiteUrl()} />
+      </head>
       <body className="min-h-screen bg-[#0F0D0C] text-[#F5F0EB] antialiased">
         <JsonLd data={organizationJsonLd({ phone: contact.phone, email: contact.email })} />
         <JsonLd data={websiteJsonLd()} />
