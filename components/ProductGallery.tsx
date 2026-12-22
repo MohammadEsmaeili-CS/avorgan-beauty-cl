@@ -1,0 +1,53 @@
+"use client";
+
+import { useState } from "react";
+
+export function ProductGallery({
+  images,
+  name,
+  discount,
+}: {
+  images: string[];
+  name: string;
+  discount?: number | null;
+}) {
+  const list = images.length > 0 ? images : ["/images/placeholder-product.jpg"];
+  const [active, setActive] = useState(0);
+
+  return (
+    <div>
+      <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#D4AF7A]/15 bg-[#1A1715]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={list[active]}
+          alt={name}
+          className="h-full w-full object-cover transition-opacity duration-300"
+        />
+        {discount ? (
+          <span className="absolute top-4 right-4 rounded-full bg-[#D4AF7A] px-3 py-1.5 text-sm font-bold text-[#0F0D0C]">
+            {discount}٪ تخفیف
+          </span>
+        ) : null}
+      </div>
+      {list.length > 1 && (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {list.map((src, i) => (
+            <button
+              key={src + i}
+              type="button"
+              onClick={() => setActive(i)}
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border ${
+                i === active
+                  ? "border-[#D4AF7A]"
+                  : "border-[#D4AF7A]/15 opacity-70 hover:opacity-100"
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
