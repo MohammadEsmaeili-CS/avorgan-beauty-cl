@@ -23,14 +23,18 @@ export function AddToCartButton({ product }: Props) {
 
   const handleAdd = () => {
     if (product.stock <= 0) return;
-    addItem({
-      id: product.id,
-      name: product.name,
-      slug: product.slug,
-      price: product.price,
-      image: product.image ?? null,
-      stock: product.stock,
-    }, qty);
+    addItem(
+      {
+        id: product.id,
+        productId: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        image: product.image ?? null,
+        stock: product.stock,
+      },
+      qty
+    );
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
@@ -39,7 +43,7 @@ export function AddToCartButton({ product }: Props) {
     return (
       <button
         disabled
-        className="w-full rounded-full bg-[#3A3530] py-4 text-sm font-medium text-[#8A8279] cursor-not-allowed"
+        className="w-full cursor-not-allowed rounded-full bg-[#3A3530] py-4 text-sm font-medium text-[#8A8279]"
       >
         ناموجود
       </button>
@@ -48,9 +52,9 @@ export function AddToCartButton({ product }: Props) {
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      {/* Quantity */}
       <div className="flex items-center gap-1 self-start rounded-full border border-[#D4AF7A]/30 bg-[#1A1715] p-1">
         <button
+          type="button"
           onClick={() => setQty((q) => Math.max(1, q - 1))}
           className="flex h-10 w-10 items-center justify-center rounded-full text-[#F5F0EB]/70 hover:bg-[#D4AF7A]/15"
         >
@@ -60,6 +64,7 @@ export function AddToCartButton({ product }: Props) {
           {qty}
         </span>
         <button
+          type="button"
           onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
           className="flex h-10 w-10 items-center justify-center rounded-full text-[#F5F0EB]/70 hover:bg-[#D4AF7A]/15"
         >
@@ -67,8 +72,8 @@ export function AddToCartButton({ product }: Props) {
         </button>
       </div>
 
-      {/* Add button */}
       <button
+        type="button"
         onClick={handleAdd}
         className={cn(
           "flex flex-1 items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-all",
