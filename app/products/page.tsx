@@ -78,14 +78,14 @@ export default async function ProductsPage({
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[#F5F0EB]">
+          <h1 className="text-3xl font-bold text-brand-text">
             {q
               ? `نتایج «${q}»`
               : currentCategory
                 ? currentCategory.name
                 : "همه محصولات"}
           </h1>
-          <p className="mt-2 text-[#8A8279]">{products.length} محصول یافت شد</p>
+          <p className="mt-2 text-brand-muted">{products.length} محصول یافت شد</p>
         </div>
 
         <Suspense fallback={null}>
@@ -99,8 +99,8 @@ export default async function ProductsPage({
           className={cn(
             "rounded-full px-4 py-2 text-sm transition-colors",
             !categorySlug
-              ? "bg-[#D4AF7A] text-[#0F0D0C] font-medium"
-              : "border border-[#D4AF7A]/30 text-[#F5F0EB]/80 hover:border-[#D4AF7A]/60"
+              ? "bg-brand-gold text-brand-bg font-medium"
+              : "border border-brand-gold/30 text-brand-text/80 hover:border-brand-gold/60"
           )}
         >
           همه
@@ -116,8 +116,8 @@ export default async function ProductsPage({
               className={cn(
                 "rounded-full px-4 py-2 text-sm transition-colors",
                 categorySlug === cat.slug
-                  ? "bg-[#D4AF7A] text-[#0F0D0C] font-medium"
-                  : "border border-[#D4AF7A]/30 text-[#F5F0EB]/80 hover:border-[#D4AF7A]/60"
+                  ? "bg-brand-gold text-brand-bg font-medium"
+                  : "border border-brand-gold/30 text-brand-text/80 hover:border-brand-gold/60"
               )}
             >
               {cat.name}
@@ -133,11 +133,11 @@ export default async function ProductsPage({
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#D4AF7A]/20 bg-[#1A1715]/30 py-24 text-center">
-          <p className="text-lg text-[#8A8279]">محصولی یافت نشد</p>
+        <div className="rounded-2xl border border-dashed border-brand-gold/20 bg-brand-bg-soft/40 py-24 text-center">
+          <p className="text-lg text-brand-muted">محصولی یافت نشد</p>
           <Link
             href="/products"
-            className="mt-4 inline-block text-sm text-[#D4AF7A] hover:underline"
+            className="mt-4 inline-block text-sm text-brand-gold hover:underline"
           >
             مشاهده همه محصولات
           </Link>
