@@ -11,6 +11,7 @@ datasource db {
 enum Role {
   USER
   ADMIN
+  SUPPORT
 }
 
 enum OrderStatus {
@@ -51,10 +52,12 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  orders        Order[]
-  addresses     Address[]
-  reviews       Review[]
-  tickets       Ticket[]
+  orders          Order[]
+  addresses       Address[]
+  reviews         Review[]
+  tickets         Ticket[]
+  wishlistItems   WishlistItem[]
+  notifications   Notification[]
 }
 
 model Address {
@@ -70,6 +73,34 @@ model Address {
   postalCode  String?
   isDefault   Boolean  @default(false)
   createdAt   DateTime @default(now())
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  /// null = broadcast for admin panel staff
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  forAdmin  Boolean   @default(false)
+  type      String
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([forAdmin, readAt])
 }
 
 model Category {
@@ -131,6 +162,7 @@ model Product {
 
   orderItems      OrderItem[]
   reviews         Review[]
+  wishlistItems   WishlistItem[]
 }
 
 model Review {
