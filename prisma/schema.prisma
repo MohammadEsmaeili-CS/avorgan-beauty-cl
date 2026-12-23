@@ -28,6 +28,19 @@ enum CouponType {
   FIXED
 }
 
+enum TicketStatus {
+  OPEN
+  ANSWERED
+  WAITING
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
 model User {
   id            String    @id @default(cuid())
   email         String?   @unique
@@ -41,6 +54,7 @@ model User {
   orders        Order[]
   addresses     Address[]
   reviews       Review[]
+  tickets       Ticket[]
 }
 
 model Address {
@@ -178,6 +192,7 @@ model Order {
   updatedAt       DateTime    @updatedAt
 
   items           OrderItem[]
+  tickets         Ticket[]
 }
 
 model OrderItem {
@@ -198,4 +213,37 @@ model Setting {
   key       String   @unique
   value     String
   updatedAt DateTime @updatedAt
+}
+
+model Ticket {
+  id           String         @id @default(cuid())
+  ticketNumber String         @unique
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  subject      String
+  status       TicketStatus   @default(OPEN)
+  priority     TicketPriority @default(NORMAL)
+
+  orderId      String?
+  order        Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  closedAt     DateTime?
+
+  messages     TicketMessage[]
+}
+
+model TicketMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  isAdmin    Boolean  @default(false)
+  body       String
+  authorName String?
+  imageUrl   String?
+
+  createdAt  DateTime @default(now())
 }
