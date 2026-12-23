@@ -5,7 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import { useAuth } from "@/components/AuthProvider";
-import { Loader2, LogOut, Package, LifeBuoy } from "lucide-react";
+import {
+  Loader2,
+  LogOut,
+  Package,
+  LifeBuoy,
+  Heart,
+  MapPin,
+  Bell,
+} from "lucide-react";
 
 type Order = {
   id: string;
@@ -31,6 +39,7 @@ export default function AccountPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
     if (authLoading) return;
@@ -42,6 +51,10 @@ export default function AccountPage() {
       .then((r) => (r.ok ? r.json() : { orders: [] }))
       .then((data) => setOrders(data.orders || []))
       .finally(() => setOrdersLoading(false));
+
+    fetch("/api/auth/notifications", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { unreadCount: 0 }))
+      .then((data) => setUnread(data.unreadCount || 0));
   }, [user, authLoading, router]);
 
   const handleLogout = async () => {
@@ -59,6 +72,34 @@ export default function AccountPage() {
   }
 
   if (!user) return null;
+
+  const links = [
+    {
+      href: "/account/tickets",
+      label: "پشتیبانی",
+      desc: "تیکت‌های من",
+      icon: LifeBuoy,
+    },
+    {
+      href: "/account/wishlist",
+      label: "علاقه‌مندی",
+      desc: "محصولات ذخیره‌شده",
+      icon: Heart,
+    },
+    {
+      href: "/account/addresses",
+      label: "آدرس‌ها",
+      desc: "آدرس‌های ارسال",
+      icon: MapPin,
+    },
+    {
+      href: "/account/notifications",
+      label: "اعلان‌ها",
+      desc: unread ? `${unread} خوانده‌نشده` : "بدون پیام جدید",
+      icon: Bell,
+      badge: unread,
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -80,25 +121,30 @@ export default function AccountPage() {
         </button>
       </div>
 
-      <div className="mb-8 grid grid-cols-2 gap-3">
-        <Link
-          href="/account/tickets"
-          className="flex items-center gap-3 rounded-2xl border border-[#D4AF7A]/20 bg-[#1A1715]/50 p-4 transition hover:border-[#D4AF7A]/45"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF7A]/12">
-            <LifeBuoy className="h-5 w-5 text-[#D4AF7A]" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-[#F5F0EB]">پشتیبانی</p>
-            <p className="text-xs text-[#8A8279]">تیکت‌های من</p>
-          </div>
-        </Link>
-        <Link
-          href="/account/tickets/new"
-          className="flex items-center justify-center rounded-2xl border border-dashed border-[#D4AF7A]/25 bg-[#1A1715]/30 p-4 text-sm text-[#D4AF7A] transition hover:border-[#D4AF7A]/50 hover:bg-[#D4AF7A]/5"
-        >
-          + تیکت جدید
-        </Link>
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {links.map((l) => {
+          const Icon = l.icon;
+          return (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="relative flex flex-col gap-2 rounded-2xl border border-[#D4AF7A]/20 bg-[#1A1715]/50 p-4 transition hover:border-[#D4AF7A]/45"
+            >
+              {l.badge ? (
+                <span className="absolute left-2 top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D4AF7A] px-1.5 text-[10px] font-bold text-[#0F0D0C]">
+                  {l.badge > 9 ? "۹+" : l.badge}
+                </span>
+              ) : null}
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4AF7A]/12">
+                <Icon className="h-4.5 w-4.5 text-[#D4AF7A]" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-[#F5F0EB]">{l.label}</p>
+                <p className="text-xs text-[#8A8279]">{l.desc}</p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
       <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-[#D4AF7A]">

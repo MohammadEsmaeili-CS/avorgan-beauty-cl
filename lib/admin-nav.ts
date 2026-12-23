@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Layers,
   LifeBuoy,
+  Bell,
 } from "lucide-react";
 
 export const ADMIN_NAV = [
@@ -47,10 +48,17 @@ export const ADMIN_NAV = [
     icon: LifeBuoy,
   },
   {
+    href: "/admin/notifications",
+    label: "اعلان‌ها",
+    short: "اعلان",
+    desc: "تیکت و رویدادهای جدید",
+    icon: Bell,
+  },
+  {
     href: "/admin/users",
     label: "مشتریان",
     short: "مشتری",
-    desc: "اعضا، موبایل و تعداد خرید",
+    desc: "اعضا، نقش‌ها و تعداد خرید",
     icon: Users,
   },
   {
@@ -75,3 +83,11 @@ export const ADMIN_NAV = [
     icon: Settings,
   },
 ] as const;
+
+/** مسیرهایی که نقش SUPPORT می‌بیند */
+export const SUPPORT_NAV_HREFS = new Set([
+  "/admin",
+  "/admin/orders",
+  "/admin/tickets",
+  "/admin/notifications",
+]);
