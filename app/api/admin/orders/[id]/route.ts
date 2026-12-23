@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { notifyUser } from "@/lib/notifications";
 
 const ALLOWED = [
   "PENDING",
@@ -11,6 +12,16 @@ const ALLOWED = [
   "CANCELLED",
   "REFUNDED",
 ] as const;
+
+const statusFa: Record<string, string> = {
+  PENDING: "در انتظار",
+  PAID: "پرداخت‌شده",
+  PROCESSING: "آماده‌سازی",
+  SHIPPED: "ارسال‌شده",
+  DELIVERED: "تحویل‌شده",
+  CANCELLED: "لغو شده",
+  REFUNDED: "مسترد",
+};
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -53,11 +64,26 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       data.adminNote = body.adminNote || null;
     }
 
+    const prev = await prisma.order.findUnique({ where: { id } });
     const order = await prisma.order.update({
       where: { id },
       data: data as any,
       include: { items: true },
     });
+
+    if (
+      data.status &&
+      prev &&
+      prev.status !== data.status &&
+      order.userId
+    ) {
+      await notifyUser(order.userId, {
+        type: "order_status",
+        title: "به‌روزرسانی سفارش",
+        body: `سفارش ${order.orderNumber}: ${statusFa[data.status] || data.status}`,
+        href: `/order/${order.orderNumber}`,
+      });
+    }
 
     return NextResponse.json({ order });
   } catch (e: any) {

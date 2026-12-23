@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { formatPrice, getDiscountPercent } from "@/lib/utils";
 import { useCart } from "@/components/CartProvider";
+import { WishlistButton } from "@/components/WishlistButton";
 
 interface ProductCardProps {
   product: {
@@ -54,6 +55,10 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               {discount}٪ تخفیف
             </span>
           )}
+
+          <div className="absolute top-3 left-3 z-10">
+            <WishlistButton productId={product.id} size="sm" />
+          </div>
 
           {product.stock <= 0 && (
             <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-sm text-white">

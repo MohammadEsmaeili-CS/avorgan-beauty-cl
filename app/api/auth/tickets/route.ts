@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/customer-auth";
 import { prisma } from "@/lib/prisma";
 import { generateTicketNumber } from "@/lib/utils";
+import { notifyAdmin } from "@/lib/notifications";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -97,6 +98,13 @@ export async function POST(req: NextRequest) {
         messages: true,
         order: { select: { id: true, orderNumber: true } },
       },
+    });
+
+    await notifyAdmin({
+      type: "ticket_new",
+      title: "تیکت جدید",
+      body: `${subject} — ${user.name || user.phone || "مشتری"}`,
+      href: `/admin/tickets/${ticket.id}`,
     });
 
     return NextResponse.json({ ticket }, { status: 201 });

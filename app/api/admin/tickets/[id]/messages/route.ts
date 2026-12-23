@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { notifyUser } from "@/lib/notifications";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -41,12 +42,19 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       prisma.ticket.update({
         where: { id },
         data: {
-          status: ticket.status === "CLOSED" ? "ANSWERED" : "ANSWERED",
+          status: "ANSWERED",
           closedAt: null,
           updatedAt: new Date(),
         },
       }),
     ]);
+
+    await notifyUser(ticket.userId, {
+      type: "ticket_reply",
+      title: "پاسخ پشتیبانی",
+      body: `تیکت «${ticket.subject}» پاسخ داده شد`,
+      href: `/account/tickets/${ticket.id}`,
+    });
 
     return NextResponse.json({ message: msg }, { status: 201 });
   } catch (e) {
