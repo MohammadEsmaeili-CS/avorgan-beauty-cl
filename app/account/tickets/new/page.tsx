@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, ImagePlus, X } from "lucide-react";
 
 type OrderOption = {
   id: string;
@@ -19,9 +19,13 @@ export default function NewTicketPage() {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [orderId, setOrderId] = useState("");
+  const [priority, setPriority] = useState("NORMAL");
   const [orders, setOrders] = useState<OrderOption[]>([]);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -33,6 +37,32 @@ export default function NewTicketPage() {
       .then((r) => (r.ok ? r.json() : { orders: [] }))
       .then((data) => setOrders(data.orders || []));
   }, [user, authLoading, router]);
+
+  const onFile = async (file: File | null) => {
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/auth/tickets/upload", {
+        method: "POST",
+        credentials: "include",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "خطا در آپلود");
+        return;
+      }
+      setImageUrl(data.url);
+    } catch {
+      setError("خطای شبکه در آپلود");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,6 +77,8 @@ export default function NewTicketPage() {
           subject,
           message,
           orderId: orderId || undefined,
+          priority,
+          imageUrl: imageUrl || undefined,
         }),
       });
       const data = await res.json();
@@ -121,6 +153,19 @@ export default function NewTicketPage() {
         )}
 
         <div>
+          <label className="mb-1.5 block text-sm text-[#8A8279]">اولویت</label>
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value)}
+            className="w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3 text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50"
+          >
+            <option value="LOW">کم</option>
+            <option value="NORMAL">عادی</option>
+            <option value="HIGH">بالا</option>
+          </select>
+        </div>
+
+        <div>
           <label className="mb-1.5 block text-sm text-[#8A8279]">پیام شما</label>
           <textarea
             value={message}
@@ -133,11 +178,55 @@ export default function NewTicketPage() {
           />
         </div>
 
+        <div>
+          <label className="mb-1.5 block text-sm text-[#8A8279]">
+            تصویر پیوست (اختیاری)
+          </label>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={(e) => onFile(e.target.files?.[0] || null)}
+          />
+          {imageUrl ? (
+            <div className="relative inline-block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt="پیوست"
+                className="h-28 rounded-xl border border-[#D4AF7A]/20 object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setImageUrl(null)}
+                className="absolute -left-2 -top-2 rounded-full bg-red-500/90 p-1 text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#D4AF7A]/25 px-4 py-3 text-sm text-[#8A8279] hover:border-[#D4AF7A]/50 hover:text-[#D4AF7A] disabled:opacity-50"
+            >
+              {uploading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ImagePlus className="h-4 w-4" />
+              )}
+              انتخاب تصویر
+            </button>
+          )}
+        </div>
+
         {error && <p className="text-sm text-red-400">{error}</p>}
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || uploading}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4AF7A] py-3.5 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

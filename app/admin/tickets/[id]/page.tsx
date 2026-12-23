@@ -3,11 +3,10 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowRight, Loader2, Phone, Send } from "lucide-react";
+import { ArrowRight, Loader2, Phone, Send, ImagePlus, X } from "lucide-react";
 import {
   ticketStatusLabelAdmin,
   ticketStatusColor,
-  ticketPriorityLabel,
 } from "@/lib/ticket-labels";
 
 type Message = {
@@ -52,12 +51,15 @@ export default function AdminTicketDetailPage() {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
   const [reply, setReply] = useState("");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
   const [sending, setSending] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const load = () =>
     fetch(`/api/admin/tickets/${id}`)
@@ -85,16 +87,44 @@ export default function AdminTicketDetailPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [ticket?.messages.length]);
 
+  const onFile = async (file: File | null) => {
+    if (!file) return;
+    setUploading(true);
+    setMsg("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMsg(data.error || "خطا در آپلود");
+        return;
+      }
+      setImageUrl(data.url);
+    } catch {
+      setMsg("خطای شبکه در آپلود");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
   const sendReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reply.trim()) return;
+    if (!reply.trim() && !imageUrl) return;
     setSending(true);
     setMsg("");
     try {
       const res = await fetch(`/api/admin/tickets/${id}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: reply }),
+        body: JSON.stringify({
+          message: reply.trim() || "(تصویر پیوست)",
+          imageUrl: imageUrl || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -102,6 +132,7 @@ export default function AdminTicketDetailPage() {
         return;
       }
       setReply("");
+      setImageUrl(null);
       await load();
       setMsg("پاسخ ارسال شد ✓");
     } catch {
@@ -291,7 +322,10 @@ export default function AdminTicketDetailPage() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={sendReply} className="space-y-3 rounded-2xl border border-[#D4AF7A]/25 bg-[#1A1715]/70 p-4 sm:p-5">
+      <form
+        onSubmit={sendReply}
+        className="space-y-3 rounded-2xl border border-[#D4AF7A]/25 bg-[#1A1715]/70 p-4 sm:p-5"
+      >
         <div className="flex flex-wrap gap-2">
           {CANNED.map((c) => (
             <button
@@ -304,6 +338,7 @@ export default function AdminTicketDetailPage() {
             </button>
           ))}
         </div>
+
         <textarea
           value={reply}
           onChange={(e) => setReply(e.target.value)}
@@ -311,19 +346,63 @@ export default function AdminTicketDetailPage() {
           placeholder="پاسخ پشتیبانی..."
           className="w-full rounded-xl border border-[#D4AF7A]/20 bg-[#0F0D0C] px-4 py-3 text-[#F5F0EB] outline-none focus:border-[#D4AF7A]/50"
         />
-        {msg && <p className="text-sm text-emerald-400">{msg}</p>}
-        <button
-          type="submit"
-          disabled={sending || !reply.trim()}
-          className="inline-flex items-center gap-2 rounded-full bg-[#D4AF7A] px-6 py-2.5 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-50"
-        >
-          {sending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="hidden"
+          onChange={(e) => onFile(e.target.files?.[0] || null)}
+        />
+
+        <div className="flex flex-wrap items-center gap-3">
+          {imageUrl ? (
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt="پیوست"
+                className="h-16 rounded-lg border border-[#D4AF7A]/20 object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setImageUrl(null)}
+                className="absolute -left-2 -top-2 rounded-full bg-red-500/90 p-0.5 text-white"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
           ) : (
-            <Send className="h-4 w-4" />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs text-[#8A8279] hover:border-[#D4AF7A]/30 hover:text-[#D4AF7A] disabled:opacity-50"
+            >
+              {uploading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ImagePlus className="h-3.5 w-3.5" />
+              )}
+              تصویر
+            </button>
           )}
-          ارسال پاسخ
-        </button>
+
+          <button
+            type="submit"
+            disabled={sending || uploading || (!reply.trim() && !imageUrl)}
+            className="ms-auto inline-flex items-center gap-2 rounded-full bg-[#D4AF7A] px-6 py-2.5 text-sm font-semibold text-[#0F0D0C] hover:opacity-90 disabled:opacity-50"
+          >
+            {sending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+            ارسال پاسخ
+          </button>
+        </div>
+
+        {msg && <p className="text-sm text-emerald-400">{msg}</p>}
       </form>
     </div>
   );
