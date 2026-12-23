@@ -7,6 +7,7 @@ import {
   Settings,
   LayoutDashboard,
   Layers,
+  LifeBuoy,
 } from "lucide-react";
 
 export const ADMIN_NAV = [
@@ -37,6 +38,13 @@ export const ADMIN_NAV = [
     short: "سفارش",
     desc: "جزئیات، آدرس و تغییر وضعیت",
     icon: ShoppingBag,
+  },
+  {
+    href: "/admin/tickets",
+    label: "تیکت‌ها",
+    short: "تیکت",
+    desc: "پشتیبانی مشتریان و پاسخ به تیکت‌ها",
+    icon: LifeBuoy,
   },
   {
     href: "/admin/users",

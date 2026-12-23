@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import { useAuth } from "@/components/AuthProvider";
-import { Loader2, LogOut, Package } from "lucide-react";
+import { Loader2, LogOut, Package, LifeBuoy } from "lucide-react";
 
 type Order = {
   id: string;
@@ -28,7 +28,7 @@ const statusLabel: Record<string, string> = {
 
 export default function AccountPage() {
   const router = useRouter();
-  const { user, loading: authLoading, logout, refresh } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
 
@@ -78,6 +78,27 @@ export default function AccountPage() {
           <LogOut className="h-4 w-4" />
           خروج
         </button>
+      </div>
+
+      <div className="mb-8 grid grid-cols-2 gap-3">
+        <Link
+          href="/account/tickets"
+          className="flex items-center gap-3 rounded-2xl border border-[#D4AF7A]/20 bg-[#1A1715]/50 p-4 transition hover:border-[#D4AF7A]/45"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF7A]/12">
+            <LifeBuoy className="h-5 w-5 text-[#D4AF7A]" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-[#F5F0EB]">پشتیبانی</p>
+            <p className="text-xs text-[#8A8279]">تیکت‌های من</p>
+          </div>
+        </Link>
+        <Link
+          href="/account/tickets/new"
+          className="flex items-center justify-center rounded-2xl border border-dashed border-[#D4AF7A]/25 bg-[#1A1715]/30 p-4 text-sm text-[#D4AF7A] transition hover:border-[#D4AF7A]/50 hover:bg-[#D4AF7A]/5"
+        >
+          + تیکت جدید
+        </Link>
       </div>
 
       <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-[#D4AF7A]">
